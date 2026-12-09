@@ -40,7 +40,7 @@ if not defined PIX (
 if not defined PIX (
     echo.
     echo pix68k.exe not found. Get one from this repository's GitHub
-    echo Actions artifacts ^(build-pix68k^) or from the x68k-xvi fork
+    echo Actions artifacts ^(build-pix68k-*^) or from the x68k-xvi fork
     echo releases, place pix68k.exe ^(and SDL2.dll^) next to this
     echo script ^(or set the PIX68K environment variable^), and run
     echo start.bat again.

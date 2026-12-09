@@ -1,0 +1,58 @@
+name: pix68k (Windows)
+
+# Builds the pix68k emulator used by this starter kit (Windows).
+# x68k-xvi fork (windows-release branch), MSYS2 UCRT64 build.
+#
+# Distribution policy: the built pix68k binary is provided ONLY as a
+# short-lived Actions artifact (retention: 7 days) for the kit user's
+# own use. Do NOT publish it as a GitHub Release or redistribute it
+# from this repository.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-pix68k-windows.yml"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the x68k-xvi fork (windows-release)
+        uses: actions/checkout@v4
+        with:
+          repository: x68k-xvi/pix68k
+          ref: windows-release
+          path: pix68k
+
+      - name: Set up MSYS2 UCRT64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-SDL2
+
+      - name: Build
+        shell: msys2 {0}
+        run: |
+          cmake -S pix68k -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+
+      - name: Collect binaries
+        shell: msys2 {0}
+        run: |
+          mkdir -p dist
+          cp build/pix68k.exe dist/
+          cp /ucrt64/bin/SDL2.dll dist/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pix68k-windows
+          path: dist/*
+          retention-days: 7

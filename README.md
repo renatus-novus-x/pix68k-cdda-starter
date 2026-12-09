@@ -1,6 +1,8 @@
 # pix68k-cdda-starter
 
-[English](README.en.md)
+[![pix68k (macOS)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-macos.yml/badge.svg?branch=main)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-macos.yml) [![pix68k (Ubuntu)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-ubuntu.yml/badge.svg?branch=main)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-ubuntu.yml) [![pix68k (Windows)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-windows.yml/badge.svg?branch=main)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-windows.yml)
+
+[English](README.en.md) | [日本語](README.md)
 
 pix68k で CD-DA（CD の音声トラック再生）を試すための手順とスターターキットです。HDD イメージ自動生成スクリプト、著作権フリーのテスト CD データ、Windows / macOS / Ubuntu 向け自動ビルド（GitHub Actions）を含みます。
 
@@ -16,17 +18,27 @@ X68000 エミュレータ [pix68k](https://github.com/j3tm0t0/pix68k) の CD-ROM
   - `CDDA_TEST.wav` + `CDDA_TEST.cue`：音楽 CD 形式（オーディオのみ 5 トラック）
   - `CDDA_TEST_MIXED.bin` + `CDDA_TEST_MIXED.cue`：データトラック（ISO 9660）＋オーディオ 5 トラック
   - トラック内容は `cdda/TRACKS.txt` を参照（テストトーン、ステレオ確認、自作アルペジオ、周波数スイープ）。すべて合成・生成したデータで、第三者の著作物を含みません
-- 手順ドキュメント（関連ソフトへのリンク付き）— 整備中
-- セットアップスクリプト（関連ソフトと Human68k を取得し、HDD イメージを生成して起動する）— 整備中
-  - Windows：`.bat`、macOS / Ubuntu：標準シェル用スクリプト
-- GitHub Actions による pix68k の自動ビルド（Windows は fork 版、macOS / Ubuntu）— 整備中
+- 手順ドキュメント（関連ソフトへのリンク付き）— [docs/guide.md](docs/guide.md)
+- セットアップスクリプト（関連ソフトと Human68k を取得し、HDD イメージを生成して起動する）
+  - Windows：`start.bat`、macOS / Ubuntu：`start.sh`
+- GitHub Actions による pix68k の自動ビルド（Windows は fork 版、macOS / Ubuntu）
 
 ## 必要なもの
 
-- pix68k 本体（このリポジトリの GitHub Actions でビルドできます）
-- X68000 の IPL ROM / CG ROM イメージ（実機から吸い出したものをご用意ください。本リポジトリには含まれません）
+- pix68k 本体（このリポジトリの GitHub Actions でビルドできます。ビルド済みバイナリは短期のアーティファクトとしてのみ置き、Release 等での再配布はしません。入手したバイナリの再配布もご遠慮ください）
+- X68000 の CG ROM イメージ（実機から吸い出したものをご用意ください。本リポジトリには含まれません。IPL ROM はスクリプトが無償公開版を取得します）
 - Human68k と関連ソフトは、セットアップスクリプトが配布元から取得します
+
+## 使い方
+
+詳しくは [手順ドキュメント](docs/guide.md) を参照してください。概要は次の通りです。
+
+1. pix68k のバイナリをこのフォルダに置く（GitHub Actions の成果物が使えます）
+2. `work/rom/CGROM.DAT` に CG ROM を置く
+3. `start.bat`（Windows）または `./start.sh`（macOS / Ubuntu）を実行する
+
+Human68k が起動したら、CD は D ドライブに見えます。`CDC /L` で曲目一覧、`CDC ALL` で全曲再生です。
 
 ## 状態
 
-開発中です。まず CD-DA テストデータと土台を用意した段階で、スクリプトと自動ビルドを順次追加しています。
+スターターキット一式が揃い、動作確認済みです（X68030 構成で Human68k 起動、CD のデータトラック読み出し、CDC での CD-DA 再生まで確認）。

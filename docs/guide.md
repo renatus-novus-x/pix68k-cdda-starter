@@ -13,7 +13,7 @@ X68000 エミュレータ pix68k 上で、CD-DA（CD の音声トラック）を
 
 ## 1. pix68k のバイナリ
 
-このリポジトリの GitHub Actions（build-pix68k）がビルドした成果物を使うのが簡単です。Actions の画面から、お使いの OS のアーティファクト（pix68k-windows / pix68k-macos / pix68k-ubuntu）をダウンロードし、バイナリをこのリポジトリの直下に置いてください。
+このリポジトリの GitHub Actions（OS 別の build-pix68k-windows / build-pix68k-macos / build-pix68k-ubuntu）がビルドした成果物を使うのが簡単です。Actions の画面から、お使いの OS のアーティファクト（pix68k-windows / pix68k-macos / pix68k-ubuntu）をダウンロードし、バイナリをこのリポジトリの直下に置いてください。アーティファクトの保持期間は7日間です。このリポジトリではビルド済みバイナリを Release 等で再配布しませんので、入手したバイナリを他所へ再配布しないでください（pix68k 本体は本家の配布元からも入手できます）。
 
 自分でビルドする場合や他の配布を使う場合：
 

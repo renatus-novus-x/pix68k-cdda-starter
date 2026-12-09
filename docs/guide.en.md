@@ -13,7 +13,7 @@ How to play CD-DA (CD audio tracks) on the pix68k X68000 emulator. The included 
 
 ## 1. pix68k binary
 
-The easiest route is the artifact built by this repository's GitHub Actions (build-pix68k): download the artifact for your OS (pix68k-windows / pix68k-macos / pix68k-ubuntu) and place the binary at the top of this repository.
+The easiest route is the artifact built by this repository's GitHub Actions (the per-OS build-pix68k-windows / build-pix68k-macos / build-pix68k-ubuntu workflows): download the artifact for your OS (pix68k-windows / pix68k-macos / pix68k-ubuntu) and place the binary at the top of this repository. Artifacts are kept for 7 days. This repository does not redistribute built binaries via Releases or otherwise, so please do not redistribute a binary you obtained elsewhere either (pix68k itself is also available from its upstream distributors).
 
 To build it yourself or use another distribution:
 

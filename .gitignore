@@ -11,3 +11,9 @@ dist/
 *.hdf
 *.hds
 !cdda/*.bin
+
+# pix68k binaries built by Actions - artifacts only, never commit or
+# attach them to a Release (no binary redistribution from this repo)
+/pix68k
+/pix68k.exe
+/SDL2.dll

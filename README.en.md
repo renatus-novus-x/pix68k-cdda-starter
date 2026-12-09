@@ -1,6 +1,8 @@
 # pix68k-cdda-starter
 
-[日本語](README.md)
+[![pix68k (macOS)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-macos.yml/badge.svg?branch=main)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-macos.yml) [![pix68k (Ubuntu)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-ubuntu.yml/badge.svg?branch=main)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-ubuntu.yml) [![pix68k (Windows)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-windows.yml/badge.svg?branch=main)](https://github.com/renatus-novus-x/pix68k-cdda-starter/actions/workflows/build-pix68k-windows.yml)
+
+[English](README.en.md) | [日本語](README.md)
 
 A starter kit for trying CD-DA (CD audio track playback) on the pix68k X68000 emulator: setup guide, auto-generated Human68k HDD image, copyright-free test CD data, and CI builds for Windows, macOS and Ubuntu.
 
@@ -16,17 +18,27 @@ This repository automates that setup so you can boot the machine, start a CD pla
   - `CDDA_TEST.wav` + `CDDA_TEST.cue`: audio-only disc (5 audio tracks)
   - `CDDA_TEST_MIXED.bin` + `CDDA_TEST_MIXED.cue`: data track (ISO 9660) plus 5 audio tracks
   - See `cdda/TRACKS.txt` for the track list (test tones, a stereo check, an original arpeggio pattern, a frequency sweep). Everything is synthesized/generated; no third-party material is included.
-- Setup guide with links to the required software — in preparation
-- Setup scripts (fetch the required software and Human68k, generate an HDD image, and boot) — in preparation
-  - Windows: `.bat`; macOS / Ubuntu: standard shell scripts
-- GitHub Actions builds of pix68k (a fork for Windows; macOS / Ubuntu) — in preparation
+- Setup guide with links to the required software — [docs/guide.en.md](docs/guide.en.md)
+- Setup scripts (fetch the required software and Human68k, generate an HDD image, and boot)
+  - Windows: `start.bat`; macOS / Ubuntu: `start.sh`
+- GitHub Actions builds of pix68k (a fork for Windows; macOS / Ubuntu)
 
 ## Requirements
 
-- pix68k itself (can be built by this repository's GitHub Actions)
-- X68000 IPL ROM / CG ROM images dumped from your own machine (not included in this repository)
+- pix68k itself (can be built by this repository's GitHub Actions. Built binaries are provided only as short-lived artifacts; this repository does not redistribute them via Releases or otherwise, and please do not redistribute a binary you obtained)
+- An X68000 CG ROM image dumped from your own machine (not included in this repository; the scripts fetch the freely distributed IPL ROM)
 - Human68k and the related software are fetched from their distributors by the setup scripts
+
+## Usage
+
+See the [setup guide](docs/guide.en.md) for details. In short:
+
+1. Place the pix68k binary in this folder (a GitHub Actions artifact works)
+2. Place your CG ROM at `work/rom/CGROM.DAT`
+3. Run `start.bat` (Windows) or `./start.sh` (macOS / Ubuntu)
+
+Once Human68k boots, the CD appears as drive D. `CDC /L` lists the tracks and `CDC ALL` plays them all.
 
 ## Status
 
-Work in progress. The CD-DA test data and the repository skeleton are in place; scripts and CI builds are being added.
+The starter kit is complete and verified: on the X68030 configuration, Human68k boots, the CD data track is readable, and CD-DA playback through CDC is confirmed.

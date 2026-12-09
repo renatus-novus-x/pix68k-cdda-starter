@@ -1,0 +1,41 @@
+name: pix68k (macOS)
+
+# Builds the pix68k emulator used by this starter kit (macOS).
+# Upstream j3tm0t0/pix68k v0.2.9, SDL2 host build.
+#
+# Distribution policy: the built pix68k binary is provided ONLY as a
+# short-lived Actions artifact (retention: 7 days) for the kit user's
+# own use. Do NOT publish it as a GitHub Release or redistribute it
+# from this repository.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-pix68k-macos.yml"
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - name: Check out upstream pix68k v0.2.9
+        uses: actions/checkout@v4
+        with:
+          repository: j3tm0t0/pix68k
+          ref: v0.2.9
+          path: pix68k
+
+      - name: Install SDL2
+        run: brew install sdl2
+
+      - name: Build
+        run: |
+          cmake -S pix68k -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pix68k-macos
+          path: build/pix68k
+          retention-days: 7
