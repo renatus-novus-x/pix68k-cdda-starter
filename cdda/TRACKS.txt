@@ -1,0 +1,6 @@
+Audio tracks (both discs):
+  1. Test tone 1 kHz (sine, 5 s)  [5.0 s]
+  2. Test tone 500 Hz (sine, 5 s)  [5.0 s]
+  3. Stereo check L -> R -> C (5 s)  [5.0 s]
+  4. Original arpeggio melody (~16 s)  [16.0 s]
+  5. Frequency sweep 200 Hz -> 4 kHz (6 s)  [6.0 s]

@@ -1,0 +1,13 @@
+# ROM images dumped from your own machine - never commit these
+rom/
+*.DAT
+
+# generated work area (fetched software, built HDD images, pix68k builds)
+work/
+build/
+dist/
+
+# generated disk images (the scripts rebuild them)
+*.hdf
+*.hds
+!cdda/*.bin
