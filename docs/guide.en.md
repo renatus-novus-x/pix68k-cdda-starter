@@ -1,0 +1,106 @@
+# Trying CD-DA on pix68k
+
+[日本語](guide.md)
+
+How to play CD-DA (CD audio tracks) on the pix68k X68000 emulator. The included test CD data (copyright-free, fully synthesized) lets you verify the whole path, from driver installation to playback.
+
+## Overview
+
+1. Get a pix68k binary
+2. Prepare CGROM.DAT (dumped from your own machine)
+3. Run the start script (it downloads the required software, builds a bootable HDD image, and launches pix68k)
+4. Once Human68k is up, check the CD drive and play audio with CDC
+
+## 1. pix68k binary
+
+The easiest route is the artifact built by this repository's GitHub Actions (build-pix68k): download the artifact for your OS (pix68k-windows / pix68k-macos / pix68k-ubuntu) and place the binary at the top of this repository.
+
+To build it yourself or use another distribution:
+
+- Upstream pix68k (macOS / Ubuntu): https://github.com/j3tm0t0/pix68k
+- x68k-xvi's fork (distributes Windows builds): https://github.com/x68k-xvi/pix68k
+
+## 2. CGROM.DAT
+
+The X68000 CG ROM (font ROM) is not freely distributed, so this kit cannot download it. Dump `CGROM.DAT` (768 KB) from your own machine and place it in the `work/rom/` folder the start script creates.
+
+The IPL ROM is part of Sharp's free release: the start script automatically fetches the X68030 `IPLROM30.DAT`. Source and license terms:
+
+- X68000 LIBRARY "IPL-ROM": http://retropc.net/x68000/software/sharp/x68bios/
+- License terms: http://retropc.net/x68000/software/sharp/license.htm
+
+## 3. Start script
+
+Requires Python 3. For LZH extraction, the tar bundled with Windows and macOS works as-is. On Ubuntu, install `lhasa` if no extractor is present (`sudo apt install lhasa`).
+
+- Windows: run `start.bat`
+- macOS / Ubuntu: run `./start.sh`
+
+The script does the following automatically (safe to re-run; downloads are cached):
+
+1. Downloads the required software from its official sources
+   - Human68k 3.02 (X68000 LIBRARY): http://retropc.net/x68000/software/sharp/human302/
+   - IPLROM30.DAT (X68000 LIBRARY)
+   - CDDRV.SYS 0.09 (Vector): https://www.vector.co.jp/soft/dl/x68/hardware/se021968.html
+   - CDC 1.10 / CDCLUN (TNB Seisakusho): https://tnb製作所.com/
+2. Builds the bootable HDD image `work/CDDA.HDS` (40 MB): a full Human68k 3.02 installation plus the CDDRV.SYS CD-ROM driver (configured for SCSI ID 6) and the CDC CD player
+3. Generates `work/pix68k.cfg` (X68030, HDD at SCSI ID 0, CD at SCSI ID 6)
+4. Launches pix68k
+
+If CGROM.DAT is missing, the script stops with an explanation. Place it at `work/rom/CGROM.DAT` and run the script again.
+
+## 4. After boot
+
+At the Human68k command prompt:
+
+### Check the CD drive
+
+The CDDRV.SYS driver assigns a drive letter. In this kit's configuration it is drive D (the driver's boot message also shows `(D:)`; the floppy drives use B and C). Check that the test CD's data track is readable:
+
+```
+D:
+DIR
+```
+
+If `README.TXT` is listed, data reading works. Type `A:` to return to the HDD.
+
+### Play CD-DA
+
+Use the CDC CD player. CDC targets SCSI ID 6 by default, which matches this kit.
+
+```
+CDC /L
+```
+
+lists the tracks and playing times.
+
+```
+CDC ALL
+```
+
+plays all tracks. The test CD contains a 1 kHz tone, a 500 Hz tone, a left/right check, an arpeggio, and a frequency sweep (see `cdda/TRACKS.txt`). Plain `CDC` shows the current status; `CDC 3` starts playing at track 3.
+
+Audio is mixed directly into pix68k's sound output (the same idea as a real CD-ROM drive producing its own audio on real hardware).
+
+## 5. Use your own CD
+
+Edit the `cd=` line in `work/pix68k.cfg` to point at your own CD image's CUE sheet. Supported forms:
+
+- Music CDs: a single WAV file + CUE sheet (an Exact Audio Copy "copy image and create CUE sheet, uncompressed" rip is the reliable form)
+- Game CDs etc.: a BIN (IMG) file + a CUE / CCD / CDM sheet with the same base name
+
+The WAV must be 44.1 kHz / 16-bit / stereo PCM. A lone ISO file cannot play audio tracks.
+
+## 6. Troubleshooting
+
+- **No text on screen**: CGROM.DAT is missing or in the wrong place (`work/rom/CGROM.DAT`)
+- **Does not boot**: check that `work/rom/IPLROM30.DAT` exists (it is normally fetched automatically)
+- **CD drive not visible**: check that CONFIG.SYS loads CDDRV.SYS and that the CD is at SCSI ID 6 (`cd_id=6`)
+- **DIR works but no sound**: the driver must support the CD-DA playback commands. This kit's CDDRV.SYS does, but its documentation notes CD-DA works correctly only on SCSI-2 machines (the X68030 configuration in this kit qualifies). If `CDC /L` lists tracks but playback is silent, also check pix68k's volume and mixer (Shift+F12)
+
+## 7. About the bundled software
+
+- **CDDRV.SYS** (Jun Yamazaki, free software): a CDDEV.SYS-compatible CD-ROM driver with CD-DA playback support
+- **CDDEV.SYS** (Keisoku Giken): the original CD-DA-capable driver, but a commercial product, so this kit does not fetch or bundle it. If you own it, you can use it in place of CDDRV.SYS
+- **CDC / CDCLUN** (TNB Seisakusho, free software): a CD player and a helper for multi-disc changers. CDCLUN is not needed for a single drive
+- **Human68k 3.02**: fetched from the free release authorized by Sharp and the other rights holders. Redistribution follows the license terms (also stored as LICENSE.TXT inside the HDD image)

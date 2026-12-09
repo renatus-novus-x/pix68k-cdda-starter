@@ -1,0 +1,106 @@
+# pix68k で CD-DA を試す手順
+
+[English](guide.en.md)
+
+X68000 エミュレータ pix68k 上で、CD-DA（CD の音声トラック）を再生するまでの手順です。同梱のテスト CD データ（著作権フリー、全て合成音）で、ドライバの導入から再生までを通しで確認できます。
+
+## 全体の流れ
+
+1. pix68k のバイナリを用意する
+2. CGROM.DAT を用意する（各自の実機から吸い出したもの）
+3. スタートスクリプトを実行する（必要なソフトを自動取得し、起動用 HDD イメージを生成して、pix68k を起動する）
+4. Human68k が起動したら、CD ドライブの確認と CDC での再生を行う
+
+## 1. pix68k のバイナリ
+
+このリポジトリの GitHub Actions（build-pix68k）がビルドした成果物を使うのが簡単です。Actions の画面から、お使いの OS のアーティファクト（pix68k-windows / pix68k-macos / pix68k-ubuntu）をダウンロードし、バイナリをこのリポジトリの直下に置いてください。
+
+自分でビルドする場合や他の配布を使う場合：
+
+- 本家 pix68k（macOS / Ubuntu 向け）: https://github.com/j3tm0t0/pix68k
+- x68k-xvi 氏の fork（Windows 向けビルドを配布）: https://github.com/x68k-xvi/pix68k
+
+## 2. CGROM.DAT
+
+X68000 の CG ROM（フォント ROM）は無償公開されていないため、このキットではダウンロードできません。実機から吸い出した `CGROM.DAT`（768KB）を用意し、後述のスタートスクリプトが作る `work/rom/` フォルダに置いてください。
+
+なお IPL ROM はシャープ等の許諾による無償公開の対象で、スタートスクリプトが X68030 用の `IPLROM30.DAT` を自動取得します。配布元と許諾条件：
+
+- X68000 LIBRARY「IPL-ROM」: http://retropc.net/x68000/software/sharp/x68bios/
+- 許諾条件: http://retropc.net/x68000/software/sharp/license.htm
+
+## 3. スタートスクリプト
+
+前提：Python 3 が必要です。LZH の展開には、Windows と macOS は OS 標準の tar がそのまま使えます。Ubuntu で展開ツールが無い場合は `lhasa` をインストールしてください（`sudo apt install lhasa`）。
+
+- Windows：`start.bat` を実行
+- macOS / Ubuntu：`./start.sh` を実行
+
+スクリプトは次を自動で行います（再実行しても安全で、取得済みのファイルは再利用します）。
+
+1. 必要なソフトウェアを公式の配布元からダウンロードする
+   - Human68k 3.02（X68000 LIBRARY）: http://retropc.net/x68000/software/sharp/human302/
+   - IPLROM30.DAT（X68000 LIBRARY）
+   - CDDRV.SYS 0.09（Vector）: https://www.vector.co.jp/soft/dl/x68/hardware/se021968.html
+   - CDC 1.10 / CDCLUN（TNB製作所）: https://tnb製作所.com/
+2. 起動用 HDD イメージ `work/CDDA.HDS`（40MB）を生成する。中身は Human68k 3.02 一式に、CD-ROM ドライバ CDDRV.SYS（SCSI ID 6 用に設定済み）と CD プレイヤー CDC を組み込んだものです
+3. 設定ファイル `work/pix68k.cfg`（機種 X68030、HDD は SCSI ID 0、CD は SCSI ID 6）を生成する
+4. pix68k を起動する
+
+CGROM.DAT が無い場合は、その旨を表示して止まります。`work/rom/CGROM.DAT` に置いてから、もう一度実行してください。
+
+## 4. 起動後の操作
+
+Human68k が起動し、コマンドプロンプトが出たら：
+
+### CD ドライブの確認
+
+CD-ROM ドライバ CDDRV.SYS が割り当てたドライブに、テスト CD のデータトラックが見えるか確認します。このキットの構成では D ドライブになります（起動時の CDDRV.SYS のメッセージにも `(D:)` と表示されます。フロッピーディスクドライブが B・C を使うためです）。
+
+```
+D:
+DIR
+```
+
+`README.TXT` が表示されれば、CD-ROM としての読み出しは正常です。`A:` で HDD に戻ります。
+
+### CD-DA の再生
+
+CD プレイヤー CDC を使います。CDC は標準で SCSI ID 6 のドライブを対象にします（このキットの設定と一致）。
+
+```
+CDC /L
+```
+
+曲目と演奏時間の一覧が表示されます。
+
+```
+CDC ALL
+```
+
+全曲を演奏します。テスト CD には 1kHz / 500Hz のテストトーン、左右チェック、アルペジオ、周波数スイープが入っています（収録内容は `cdda/TRACKS.txt` を参照）。`CDC` とだけ打つと現在の状態表示、`CDC 3` のように曲番号を指定するとその曲から演奏します。
+
+音は pix68k の音声出力にそのままミックスされて出ます（実機の CD-ROM ドライブが本体とは別系統で音を出すのと同じ考え方です）。
+
+## 5. 自分の CD で試す
+
+`work/pix68k.cfg` の `cd=` の行を、自分の CD イメージの CUE シートに書き換えます。対応する形式は次の通りです。
+
+- 音楽 CD：1 本の WAV ファイル + CUE シート（Exact Audio Copy の「CD イメージをコピーし CUE シートを作成（無圧縮）」で作成したものが確実です）
+- ゲーム等の CD：BIN（IMG）ファイル + CUE / CCD / CDM シート（イメージファイルとシートは同じ名前で並べます）
+
+WAV は 44.1kHz / 16bit / ステレオの PCM である必要があります。ISO ファイル単体では音声トラックは再生できません。
+
+## 6. うまくいかないとき
+
+- **文字が表示されない**：CGROM.DAT が無い、または場所が違います（`work/rom/CGROM.DAT`）
+- **起動しない**：`work/rom/` に IPLROM30.DAT があるか確認してください（通常は自動取得されます）
+- **CD ドライブが見えない**：CONFIG.SYS で CDDRV.SYS が読み込まれているか、CD の SCSI ID が 6 になっているか（`cd_id=6`）を確認してください
+- **DIR はできるが音が出ない**：ドライバ側が CD-DA の再生コマンドに対応している必要があります。このキットの CDDRV.SYS は CD-DA 対応ですが、CD-DA は SCSI-2 対応機でのみ正常動作するとドライバの説明書にあります（このキットの X68030 構成は該当します）。`CDC /L` で曲目が出るのに無音の場合は、pix68k 側の音量とミキサー（Shift+F12）も確認してください
+
+## 7. 入っているソフトウェアについて
+
+- **CDDRV.SYS**（山崎 淳 氏、フリーソフトウェア）：計測技研 CDDEV.SYS の下位互換 CD-ROM ドライバで、CD-DA 再生に対応します
+- **CDDEV.SYS**（計測技研）：本来の CD-DA 対応ドライバですが市販品のため、このキットでは取得・同梱していません。お持ちの場合は CDDRV.SYS と置き換えて使えます
+- **CDC / CDCLUN**（TNB製作所、フリーソフトウェア）：CD プレイヤーと、多連装チェンジャー用の補助ツールです。単体のドライブでは CDCLUN は不要です
+- **Human68k 3.02**：シャープ株式会社ほか権利者の許諾により無償公開されているものを取得しています。再配布の条件は許諾条件の文書に従ってください（HDD イメージ内にも LICENSE.TXT として収録してあります）
