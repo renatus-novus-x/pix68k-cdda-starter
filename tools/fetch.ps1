@@ -6,8 +6,10 @@
 #   - CDDRV.SYS 0.09 (CD-ROM driver, CD-DA capable)  Vector
 #   - CDC 1.10 + CDCLUN (CD player)                  TNB Seisakusho
 #
-# CGROM.DAT is NOT freely distributed anywhere; the user must supply
-# their own dump. This script only checks for it and explains.
+# CGROM.DAT is NOT freely distributed anywhere. If it is missing, a
+# substitute font ROM is generated from the Shinonome fonts (public
+# domain) by tools/gen_cgrom.ps1; a real dump placed in rom/ always
+# takes priority and is never overwritten.
 #
 # Uses only tools built into Windows 10/11: curl.exe and tar.exe.
 $ErrorActionPreference = "Stop"
@@ -105,13 +107,22 @@ if ($ipl -and -not (Test-Path (Join-Path $Rom "IPLROM30.DAT"))) {
     Write-Host "staged rom/IPLROM30.DAT"
 }
 
-if (Test-Path (Join-Path $Rom "CGROM.DAT")) {
+$cgromPath = Join-Path $Rom "CGROM.DAT"
+if (Test-Path $cgromPath) {
     Write-Host "have rom/CGROM.DAT"
 } else {
-    Write-Host ""
-    Write-Host "NOTE: rom/CGROM.DAT is missing."
-    Write-Host "The X68000 CG ROM (font ROM) is not freely distributed."
-    Write-Host "Dump it from your own machine and place it at:"
-    Write-Host "  $(Join-Path $Rom 'CGROM.DAT')"
+    $gen = Join-Path $PSScriptRoot "gen_cgrom.ps1"
+    try {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $gen -Work $Work -Out $cgromPath
+    } catch {
+        Write-Host "substitute CGROM generation failed: $_"
+    }
+    if (-not (Test-Path $cgromPath)) {
+        Write-Host ""
+        Write-Host "NOTE: rom/CGROM.DAT is missing and substitute generation failed."
+        Write-Host "The X68000 CG ROM (font ROM) is not freely distributed."
+        Write-Host "Dump it from your own machine and place it at:"
+        Write-Host "  $cgromPath"
+    }
 }
 Write-Host "fetch done."

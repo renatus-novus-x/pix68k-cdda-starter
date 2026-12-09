@@ -26,7 +26,7 @@ This repository automates that setup so you can boot the machine, start a CD pla
 ## Requirements
 
 - pix68k itself (can be built by this repository's GitHub Actions. Built binaries are provided only as short-lived artifacts; this repository does not redistribute them via Releases or otherwise, and please do not redistribute a binary you obtained)
-- An X68000 CG ROM image dumped from your own machine (not included in this repository; the scripts fetch the freely distributed IPL ROM)
+- An X68000 CG ROM image (not included in this repository. If you don't have one, the setup generates a substitute font ROM from the public-domain Shinonome fonts; a dump from your own machine takes priority when present. The scripts fetch the freely distributed IPL ROM)
 - Human68k and the related software are fetched from their distributors by the setup scripts
 
 ## Usage
@@ -34,7 +34,7 @@ This repository automates that setup so you can boot the machine, start a CD pla
 See the [setup guide](docs/guide.en.md) for details. In short:
 
 1. Place the pix68k binary in this folder (a GitHub Actions artifact works)
-2. Place your CG ROM at `work/rom/CGROM.DAT`
+2. Optionally place a CG ROM dumped from your own machine at `work/rom/CGROM.DAT`; a substitute is generated automatically otherwise
 3. Run `start.bat` (Windows) or `./start.sh` (macOS / Ubuntu)
 
 Once Human68k boots, the CD appears as drive D. `CDC /L` lists the tracks and `CDC ALL` plays them all.

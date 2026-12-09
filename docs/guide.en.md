@@ -7,13 +7,13 @@ How to play CD-DA (CD audio tracks) on the pix68k X68000 emulator. The included 
 ## Overview
 
 1. Get a pix68k binary
-2. Prepare CGROM.DAT (dumped from your own machine)
+2. Prepare CGROM.DAT (a substitute font ROM is generated automatically if you don't have one; a dump from your own machine is used when present)
 3. Run the start script (it downloads the required software, builds a bootable HDD image, and launches pix68k)
 4. Once Human68k is up, check the CD drive and play audio with CDC
 
 ## 1. pix68k binary
 
-The easiest route is the artifact built by this repository's GitHub Actions (the per-OS build-pix68k-windows / build-pix68k-macos / build-pix68k-ubuntu workflows): download the artifact for your OS (pix68k-windows / pix68k-macos / pix68k-ubuntu) and place the binary at the top of this repository. Artifacts are kept for 7 days. This repository does not redistribute built binaries via Releases or otherwise, so please do not redistribute a binary you obtained elsewhere either (pix68k itself is also available from its upstream distributors).
+The easiest route is the artifact built by this repository's GitHub Actions (the per-OS pix68k (Windows) / pix68k (macOS) / pix68k (Ubuntu) workflows): download the artifact for your OS (pix68k-windows / pix68k-macos / pix68k-ubuntu) and place the binary at the top of this repository. Artifacts are kept for 7 days. This repository does not redistribute built binaries via Releases or otherwise, so please do not redistribute a binary you obtained elsewhere either (pix68k itself is also available from its upstream distributors).
 
 To build it yourself or use another distribution:
 
@@ -22,7 +22,10 @@ To build it yourself or use another distribution:
 
 ## 2. CGROM.DAT
 
-The X68000 CG ROM (font ROM) is not freely distributed, so this kit cannot download it. Dump `CGROM.DAT` (768 KB) from your own machine and place it in the `work/rom/` folder the start script creates.
+The X68000 CG ROM (font ROM) is not freely distributed, so the real `CGROM.DAT` cannot be downloaded. Instead, when `work/rom/CGROM.DAT` is missing at setup time, the script downloads the Shinonome font family (public domain, distributed by the efont project) and generates a substitute font ROM with the same layout as the real one. Nothing is bundled in this kit: both the fonts and the generated ROM are produced on your machine at setup time.
+
+- Shinonome font source: http://openlab.ring.gr.jp/efont/dist/shinonome/ (public domain)
+- The substitute's glyph shapes differ from the real hardware font. If you have a `CGROM.DAT` (768 KB) dumped from your own machine, place it in `work/rom/`; it takes priority and is never overwritten.
 
 The IPL ROM is part of Sharp's free release: the start script automatically fetches the X68030 `IPLROM30.DAT`. Source and license terms:
 
@@ -47,7 +50,7 @@ The script does the following automatically (safe to re-run; downloads are cache
 3. Generates `work/pix68k.cfg` (X68030, HDD at SCSI ID 0, CD at SCSI ID 6)
 4. Launches pix68k
 
-If CGROM.DAT is missing, the script stops with an explanation. Place it at `work/rom/CGROM.DAT` and run the script again.
+If CGROM.DAT is missing, a substitute font ROM is generated automatically (see 2 above). The script stops with an explanation only if that generation also fails.
 
 ## 4. After boot
 
@@ -93,7 +96,7 @@ The WAV must be 44.1 kHz / 16-bit / stereo PCM. A lone ISO file cannot play audi
 
 ## 6. Troubleshooting
 
-- **No text on screen**: CGROM.DAT is missing or in the wrong place (`work/rom/CGROM.DAT`)
+- **No text on screen**: CGROM.DAT is missing (substitute generation failed) or in the wrong place (`work/rom/CGROM.DAT`)
 - **Does not boot**: check that `work/rom/IPLROM30.DAT` exists (it is normally fetched automatically)
 - **CD drive not visible**: check that CONFIG.SYS loads CDDRV.SYS and that the CD is at SCSI ID 6 (`cd_id=6`)
 - **DIR works but no sound**: the driver must support the CD-DA playback commands. This kit's CDDRV.SYS does, but its documentation notes CD-DA works correctly only on SCSI-2 machines (the X68030 configuration in this kit qualifies). If `CDC /L` lists tracks but playback is silent, also check pix68k's volume and mixer (Shift+F12)

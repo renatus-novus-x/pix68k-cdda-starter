@@ -7,8 +7,10 @@ Downloads (all free distributions, fetched from their official sources):
   - CDDRV.SYS 0.09 (CD-ROM driver, CD-DA capable)  Vector
   - CDC 1.10 + CDCLUN (CD player)                  TNB Seisakusho
 
-CGROM.DAT is NOT freely distributed anywhere; the user must supply
-their own dump. This script only checks for it and explains.
+CGROM.DAT is NOT freely distributed anywhere. If it is missing, a
+substitute font ROM is generated from the Shinonome fonts (public
+domain) by tools/gen_cgrom.py; a real dump placed in rom/ always
+takes priority and is never overwritten.
 
 Staging layout (under work/):
   dl/         downloaded .LZH archives (kept for re-runs)
@@ -166,11 +168,17 @@ def main():
     if os.path.exists(cg):
         print("have rom/CGROM.DAT")
     else:
-        print()
-        print("NOTE: rom/CGROM.DAT is missing.")
-        print("The X68000 CG ROM (font ROM) is not freely distributed.")
-        print("Dump it from your own machine and place it at:")
-        print("  " + cg)
+        gen = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "gen_cgrom.py")
+        rc = subprocess.run([sys.executable, gen,
+                             "--work", WORK, "--out", cg]).returncode
+        if rc != 0 or not os.path.exists(cg):
+            print()
+            print("NOTE: rom/CGROM.DAT is missing and substitute "
+                  "generation failed.")
+            print("The X68000 CG ROM (font ROM) is not freely distributed.")
+            print("Dump it from your own machine and place it at:")
+            print("  " + cg)
     print("fetch done.")
 
 
