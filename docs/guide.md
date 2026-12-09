@@ -31,7 +31,7 @@ X68000 の CG ROM（フォント ROM）は無償公開されていないため�
 
 ## 3. スタートスクリプト
 
-前提：Python 3 が必要です。LZH の展開には、Windows と macOS は OS 標準の tar がそのまま使えます。Ubuntu で展開ツールが無い場合は `lhasa` をインストールしてください（`sudo apt install lhasa`）。
+前提：追加のインストールは原則不要です。Windows は PowerShell・curl・tar（いずれも Windows 10/11 標準）のみ、macOS と Ubuntu は標準搭載の Python 3 を使います。LZH の展開には Windows と macOS は OS 標準の tar がそのまま使えます。Ubuntu で展開ツールが無い場合は `lhasa` をインストールしてください（`sudo apt install lhasa`）。
 
 - Windows：`start.bat` を実行
 - macOS / Ubuntu：`./start.sh` を実行

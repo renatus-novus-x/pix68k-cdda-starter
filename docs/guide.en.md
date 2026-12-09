@@ -31,7 +31,7 @@ The IPL ROM is part of Sharp's free release: the start script automatically fetc
 
 ## 3. Start script
 
-Requires Python 3. For LZH extraction, the tar bundled with Windows and macOS works as-is. On Ubuntu, install `lhasa` if no extractor is present (`sudo apt install lhasa`).
+Nothing extra to install in principle. Windows uses only PowerShell, curl and tar (all built into Windows 10/11); macOS and Ubuntu use the bundled Python 3. For LZH extraction, the tar bundled with Windows and macOS works as-is. On Ubuntu, install `lhasa` if no extractor is present (`sudo apt install lhasa`).
 
 - Windows: run `start.bat`
 - macOS / Ubuntu: run `./start.sh`

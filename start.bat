@@ -1,59 +1,46 @@
 @echo off
-rem pix68k-cdda-starter: fetch everything, build the HDD image, and boot.
-rem Re-running is safe: downloads are cached under work\.
+rem pix68k-cdda-starter: fetch, build, and launch (Windows).
+rem Uses only tools built into Windows 10/11: PowerShell, curl.exe, tar.exe.
+rem No Python.
 setlocal
 cd /d %~dp0
 
-where py >nul 2>&1 && (set PY=py -3) || (set PY=python)
-%PY% --version >nul 2>&1 || (
-    echo Python 3 is required but was not found.
-    echo Install it from https://www.python.org/ and run start.bat again.
-    pause
-    exit /b 1
-)
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch.ps1
+if errorlevel 1 exit /b 1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_hdd.ps1 -Staging work\staging -Out work\CDDA.HDS
+if errorlevel 1 exit /b 1
 
-%PY% tools\fetch.py || goto :err
-%PY% tools\make_hdd.py --staging work\staging --out work\CDDA.HDS || goto :err
-
-> work\pix68k.cfg echo cpu=68030
->>work\pix68k.cfg echo sc0=CDDA.HDS
->>work\pix68k.cfg echo cd=../cdda/CDDA_TEST_MIXED.cue
->>work\pix68k.cfg echo cd_id=6
+(
+echo [system]
+echo model = x68030
+echo.
+echo [cpu]
+echo type = 68030
+echo.
+echo [rom]
+echo ipl = rom/IPLROM30.DAT
+echo cg = rom/CGROM.DAT
+echo.
+echo [ram]
+echo size = 4
+echo.
+echo [scsi]
+echo sc0 = CDDA.HDS
+echo cd = ../cdda/CDDA_TEST_MIXED.cue
+echo cd_id = 6
+) > work\pix68k.cfg
 
 if not exist work\rom\CGROM.DAT (
-    echo.
-    echo CGROM.DAT is missing. The X68000 CG ROM ^(font ROM^) is not
-    echo freely distributed, so this kit cannot download it.
-    echo Dump it from your own machine and place it at:
-    echo   %CD%\work\rom\CGROM.DAT
-    echo then run start.bat again.
-    pause
+    echo work\rom\CGROM.DAT is missing. See docs\guide.md first.
     exit /b 1
 )
 
-set PIX=
-if defined PIX68K set PIX=%PIX68K%
-if not defined PIX if exist pix68k.exe set PIX=pix68k.exe
-if not defined PIX (
-    where pix68k >nul 2>&1 && set PIX=pix68k
-)
-if not defined PIX (
-    echo.
-    echo pix68k.exe not found. Get one from this repository's GitHub
-    echo Actions artifacts ^(build-pix68k-*^) or from the x68k-xvi fork
-    echo releases, place pix68k.exe ^(and SDL2.dll^) next to this
-    echo script ^(or set the PIX68K environment variable^), and run
-    echo start.bat again.
-    pause
+if defined PIX68K (set BIN=%PIX68K%) else (set BIN=work\bin\pix68k.exe)
+if not exist "%BIN%" (
+    echo pix68k binary not found: %BIN%
+    echo Set PIX68K to its path, or download a build from GitHub Actions
+    echo (pix68k (Windows) workflow artifact pix68k-windows).
     exit /b 1
 )
-
-echo starting pix68k...
-%PIX% --config work\pix68k.cfg -r work\rom
-exit /b 0
-
-:err
-echo.
-echo setup failed. See the message above.
-pause
-exit /b 1
+echo starting pix68k ...
+"%BIN%" -c work\pix68k.cfg
