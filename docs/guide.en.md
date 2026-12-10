@@ -9,7 +9,7 @@ How to play CD-DA (CD audio tracks) on the pix68k X68000 emulator. The included 
 1. Get a pix68k binary
 2. Prepare CGROM.DAT (a substitute font ROM is generated automatically if you don't have one; a dump from your own machine is used when present)
 3. Run the start script (it downloads the required software, builds a bootable HDD image, and launches pix68k)
-4. Once Human68k is up, check the CD drive and play audio with CDC
+4. Once Human68k is up, play the test CD with CDC
 
 ## 1. pix68k binary
 
@@ -58,17 +58,6 @@ If CGROM.DAT is missing, a substitute font ROM is generated automatically (see 2
 
 At the Human68k command prompt:
 
-### Check the CD drive
-
-The CDDRV.SYS driver assigns a drive letter. In this kit's configuration it is drive D (the driver's boot message also shows `(D:)`; the floppy drives use B and C). Check that the test CD's data track is readable:
-
-```
-D:
-DIR
-```
-
-If `README.TXT` is listed, data reading works. Type `A:` to return to the HDD.
-
 ### Play CD-DA
 
 Use the CDC CD player. CDC targets SCSI ID 6 by default, which matches this kit.
@@ -86,6 +75,17 @@ CDC ALL
 plays all tracks. The test CD contains a 1 kHz tone, a 500 Hz tone, a left/right check, an arpeggio, and a frequency sweep (see `cdda/TRACKS.txt`). Plain `CDC` shows the current status; `CDC 3` starts playing at track 3.
 
 Audio is mixed directly into pix68k's sound output (the same idea as a real CD-ROM drive producing its own audio on real hardware).
+
+### Also verifying data reading (optional)
+
+The kit also includes a mixed-mode disc, `cdda/CDDA_TEST_MIXED.cue` (a data track plus 5 audio tracks), if you want to verify CD-ROM data reading as well. Point the `cd=` line in `work/pix68k.cfg` at that CUE sheet and restart. On the drive assigned by the CDDRV.SYS driver (drive D in this kit's configuration; the driver's boot message also shows `(D:)`):
+
+```
+D:
+DIR
+```
+
+If `README.TXT` is listed, data reading works. Type `A:` to return to the HDD. Note that on the mixed disc track 1 is the data track, so audio playback starts at track 2 (use `CDC 2` or `CDC ALL`).
 
 ## 5. Use your own CD
 

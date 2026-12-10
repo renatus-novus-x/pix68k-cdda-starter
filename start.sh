@@ -18,7 +18,7 @@ cat > work/pix68k.cfg <<'EOF'
 cpu=68030
 ram=4
 sc0=CDDA.HDS
-cd=../cdda/CDDA_TEST_MIXED.cue
+cd=../cdda/CDDA_TEST.cue
 cd_id=6
 EOF
 

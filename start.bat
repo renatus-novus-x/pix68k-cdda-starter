@@ -13,7 +13,7 @@ if errorlevel 1 exit /b 1
 > work\pix68k.cfg echo cpu=68030
 >> work\pix68k.cfg echo ram=4
 >> work\pix68k.cfg echo sc0=CDDA.HDS
->> work\pix68k.cfg echo cd=../cdda/CDDA_TEST_MIXED.cue
+>> work\pix68k.cfg echo cd=../cdda/CDDA_TEST.cue
 >> work\pix68k.cfg echo cd_id=6
 
 if not exist work\rom\CGROM.DAT (

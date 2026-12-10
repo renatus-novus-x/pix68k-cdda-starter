@@ -15,8 +15,8 @@ This repository automates that setup so you can boot the machine, start a CD pla
 ## Contents
 
 - `cdda/` — a copyright-free CD-DA test disc
-  - `CDDA_TEST.wav` + `CDDA_TEST.cue`: audio-only disc (5 audio tracks)
-  - `CDDA_TEST_MIXED.bin` + `CDDA_TEST_MIXED.cue`: data track (ISO 9660) plus 5 audio tracks
+  - `CDDA_TEST.wav` + `CDDA_TEST.cue`: audio-only disc (5 audio tracks); this is the start scripts' default
+  - `CDDA_TEST_MIXED.bin` + `CDDA_TEST_MIXED.cue`: data track (ISO 9660) plus 5 audio tracks, for also verifying CD-ROM data reading
   - See `cdda/TRACKS.txt` for the track list (test tones, a stereo check, an original arpeggio pattern, a frequency sweep). Everything is synthesized/generated; no third-party material is included.
 - Setup guide with links to the required software — [docs/guide.en.md](docs/guide.en.md)
 - Setup scripts (fetch the required software and Human68k, generate an HDD image, and boot)
