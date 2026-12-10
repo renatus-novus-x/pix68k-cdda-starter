@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build pix68k (upstream j3tm0t0/pix68k v0.2.9, SDL2 host build) for
+# Build pix68k (upstream j3tm0t0/pix68k v0.2.10, SDL2 host build) for
 # macOS / Ubuntu and place the binary in work/bin/, where 01-start.sh
 # looks for it. The steps mirror .github/workflows/build-pix68k-*.yml.
 # No Visual Studio or Xcode is required (command line tools suffice).
@@ -29,8 +29,13 @@ else
     exit 1
 fi
 
-if [ ! -d "$SRC/.git" ]; then
-    git clone --depth 1 --branch v0.2.9 https://github.com/j3tm0t0/pix68k.git "$SRC"
+VER=v0.2.10
+if [ -d "$SRC/.git" ]; then
+    # Update an existing clone (possibly of an older release) to $VER.
+    git -C "$SRC" fetch --depth 1 origin tag "$VER"
+    git -C "$SRC" checkout -f "$VER"
+else
+    git clone --depth 1 --branch "$VER" https://github.com/j3tm0t0/pix68k.git "$SRC"
 fi
 
 cmake -S "$SRC" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release

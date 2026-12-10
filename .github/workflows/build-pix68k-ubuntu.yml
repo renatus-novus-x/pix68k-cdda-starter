@@ -1,7 +1,7 @@
 name: pix68k (Ubuntu)
 
 # Builds the pix68k emulator used by this starter kit (Ubuntu).
-# Upstream j3tm0t0/pix68k v0.2.9, SDL2 host build.
+# Upstream j3tm0t0/pix68k v0.2.10, SDL2 host build.
 #
 # Distribution policy: the built pix68k binary is provided ONLY as a
 # short-lived Actions artifact (retention: 7 days) for the kit user's
@@ -18,11 +18,11 @@ jobs:
   ubuntu:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out upstream pix68k v0.2.9
+      - name: Check out upstream pix68k v0.2.10
         uses: actions/checkout@v4
         with:
           repository: j3tm0t0/pix68k
-          ref: v0.2.9
+          ref: v0.2.10
           path: pix68k
 
       - name: Install dependencies
