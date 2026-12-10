@@ -37,16 +37,15 @@ $CONFIG_SYS = (@(
     "USKCG     = \USKCG.SYS", "BELL      = \BEEP.SYS",
     "DEVICE    = \SYS\PRNDRV.SYS", "DEVICE    = \SYS\RSDRV.SYS",
     "DEVICE    = \SYS\FLOAT2.X", "DEVICE    = \SYS\FDDEVICE.X",
-    "DEVICE    = \SYS\IOCS.X",
     "DEVICE    = \SYS\HISTORY.X /D\HIS\ /SH2,8,4",
     "DEVICE    = \CDDRV.SYS /I6 /B64",
     "ENVSET    = 512 \STARTUP.ENV", "EXCONFIG  = \SYS\CONFIGED.X"
 ) -join "`r`n") + "`r`n" + [char]0x1A
 $AUTOEXEC_BAT = (@(
-    "ECHO OFF", "PATH A:\;A:\SYS;A:\BIN;A:\BASIC2;A:\ETC;", "ECHO.",
+    "ECHO OFF", "PATH A:\;A:\SYS;A:\BIN;A:\BASIC2;A:\ETC;",
     "ECHO  pix68k-cdda-starter",
     "ECHO  CD-DA test disc is on SCSI ID 6 (drive letter assigned by CDDRV).",
-    "ECHO  Type  CDC  to start the CD player.", "ECHO."
+    "ECHO  Type  CDC  to start the CD player."
 ) -join "`r`n") + "`r`n"
 $ENC = [System.Text.Encoding]::ASCII
 

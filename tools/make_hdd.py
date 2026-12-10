@@ -59,7 +59,6 @@ CONFIG_SYS = (
     "DEVICE    = \\SYS\\RSDRV.SYS\r\n"
     "DEVICE    = \\SYS\\FLOAT2.X\r\n"
     "DEVICE    = \\SYS\\FDDEVICE.X\r\n"
-    "DEVICE    = \\SYS\\IOCS.X\r\n"
     "DEVICE    = \\SYS\\HISTORY.X /D\\HIS\\ /SH2,8,4\r\n"
     "DEVICE    = \\CDDRV.SYS /I6 /B64\r\n"
     "ENVSET    = 512 \\STARTUP.ENV\r\n"
@@ -70,11 +69,9 @@ CONFIG_SYS = (
 AUTOEXEC_BAT = (
     "ECHO OFF\r\n"
     "PATH A:\\;A:\\SYS;A:\\BIN;A:\\BASIC2;A:\\ETC;\r\n"
-    "ECHO.\r\n"
     "ECHO  pix68k-cdda-starter\r\n"
     "ECHO  CD-DA test disc is on SCSI ID 6 (drive letter assigned by CDDRV).\r\n"
     "ECHO  Type  CDC  to start the CD player.\r\n"
-    "ECHO.\r\n"
 ).encode("ascii")
 
 
