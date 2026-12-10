@@ -38,8 +38,8 @@ if not exist work\rom\CGROM.DAT (
 if defined PIX68K (set BIN=%PIX68K%) else (set BIN=work\bin\pix68k.exe)
 if not exist "%BIN%" (
     echo pix68k binary not found: %BIN%
-    echo Set PIX68K to its path, or download a build from GitHub Actions
-    echo (pix68k (Windows) workflow artifact pix68k-windows).
+    echo Set PIX68K to its path, or build pix68k following the
+    echo workflow file (.github/workflows/build-pix68k-windows.yml).
     exit /b 1
 )
 echo starting pix68k ...

@@ -40,10 +40,9 @@ for c in ${PIX68K:-} ./pix68k ./pix68k.exe "$(command -v pix68k || true)"; do
 done
 if [ -z "$PIX" ]; then
     echo
-    echo "pix68k binary not found. Get one from this repository's"
-    echo "GitHub Actions artifacts (pix68k-windows / pix68k-macos /"
-    echo "pix68k-ubuntu) or from the pix68k releases, place 'pix68k'"
-    echo "next to this script (or set the"
+    echo "pix68k binary not found. Build pix68k following the"
+    echo "workflow files (.github/workflows/build-pix68k-*.yml),"
+    echo "place 'pix68k' next to this script (or set the"
     echo "PIX68K environment variable), and run ./start.sh again."
     exit 1
 fi
