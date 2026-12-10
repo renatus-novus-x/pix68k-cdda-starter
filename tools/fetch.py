@@ -17,10 +17,12 @@ Staging layout (under work/):
   staging/    human/, cddrv.sys, cdc.x, cdclun.x  (input for make_hdd.py)
   rom/        IPLROM30.DAT (+ user-supplied CGROM.DAT)
 
-LZH extraction uses the first tool found: lha, bsdtar, tar, 7z.
-On Windows, the built-in tar.exe (bsdtar) reads LZH archives.
-On macOS, the built-in bsdtar does too. On Ubuntu, install `lhasa`
-(or `libarchive-tools`) if none is present.
+LZH extraction tries each tool found, in order: lha, 7z, bsdtar, tar.
+On Windows, the built-in tar.exe (bsdtar) reads these LZH archives.
+The bsdtar bundled with macOS cannot extract them (the -lh5- archives
+fail with "bsdtar: (null)"), so on macOS install `lhasa` via Homebrew
+(`brew install lhasa`); 00-build_pix68k.sh installs it for you.
+On Ubuntu, install `lhasa` (or `libarchive-tools`) if none is present.
 """
 import http.cookiejar
 import os
@@ -95,31 +97,50 @@ def fetch_vector():
     print("have cddrv009.lzh")
 
 
-def extractor():
-    for name in ("lha", "bsdtar", "tar", "7z"):
+def extractors():
+    found = []
+    for name in ("lha", "7z", "bsdtar", "tar"):
         p = shutil.which(name)
-        if p:
-            return name, p
-    sys.exit("no LZH extractor found. Install one of: lhasa (lha), "
-             "bsdtar/libarchive, 7-Zip. "
-             "(Windows and macOS already ship bsdtar as tar.)")
+        if p and all(p != q for _n, q in found):
+            found.append((name, p))
+    return found
 
 
 def extract(archive, destdir):
     os.makedirs(destdir, exist_ok=True)
-    name, path = extractor()
-    if name == "lha":
-        cmd = [path, "xq", archive]
-    elif name in ("bsdtar", "tar"):
-        cmd = [path, "-xf", archive, "-C", destdir]
+    tried = []
+    for name, path in extractors():
+        if name == "lha":
+            cmd = [path, "xq", archive]
+            rc = subprocess.run(cmd, cwd=destdir,
+                                stdout=subprocess.DEVNULL).returncode
+        elif name in ("bsdtar", "tar"):
+            cmd = [path, "-xf", archive, "-C", destdir]
+            rc = subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode
+        else:
+            cmd = [path, "x", "-y", "-o" + destdir, archive]
+            rc = subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode
+        if rc == 0:
+            print("extract", os.path.basename(archive), "with", name)
+            return
+        tried.append(name)
+        # A failed tool may have left a partial extraction behind;
+        # clear it so the next tool (and the caller's "already
+        # staged" check) never mistakes it for a complete one.
+        shutil.rmtree(destdir, ignore_errors=True)
+        os.makedirs(destdir, exist_ok=True)
+    if tried:
+        print("tried and failed:", ", ".join(tried))
+    if sys.platform == "darwin":
+        hint = ("On macOS the bundled bsdtar cannot extract these LZH "
+                "archives. Install lhasa with Homebrew and try again:\n"
+                "  brew install lhasa")
+    elif sys.platform.startswith("linux"):
+        hint = ("Install lhasa and try again:\n"
+                "  sudo apt install lhasa")
     else:
-        cmd = [path, "x", "-y", "-o" + destdir, archive]
-    print("extract", os.path.basename(archive), "with", name)
-    if name == "lha":
-        subprocess.run(cmd, cwd=destdir, check=True,
-                       stdout=subprocess.DEVNULL)
-    else:
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+        hint = "Install one of: lhasa (lha), bsdtar/libarchive, 7-Zip."
+    sys.exit("could not extract " + os.path.basename(archive) + "\n" + hint)
 
 
 def find_file(base, want_lower):

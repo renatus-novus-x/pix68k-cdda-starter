@@ -23,7 +23,7 @@ elif [ "$OS" = "Darwin" ]; then
         echo "Homebrew is required on macOS. Install it from https://brew.sh/ and run this script again." >&2
         exit 1
     fi
-    brew install sdl2 cmake ninja git
+    brew install sdl2 cmake ninja git lhasa
 else
     echo "Unsupported OS: $OS (use 00-build_pix68k.bat on Windows)" >&2
     exit 1
