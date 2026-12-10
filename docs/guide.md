@@ -13,7 +13,9 @@ X68000 エミュレータ pix68k 上で、CD-DA（CD の音声トラック）を
 
 ## 1. pix68k のバイナリ
 
-pix68k 本体は、各ワークフローファイル（`.github/workflows/build-pix68k-*.yml`）の手順を参考に、お使いの OS でビルドしてください（必要なパッケージとコマンドはすべてワークフローに書かれています）。ビルドできたら、バイナリをこのリポジトリの直下に置いてください。
+pix68k 本体は、同梱のビルドスクリプトでビルドできます。Windows は `00-build_pix68k.bat`、macOS / Ubuntu は `00-build_pix68k.sh` を実行すると、依存パッケージの導入からビルドまでを自動で行い、バイナリを `work/bin/` に置きます（スタートスクリプトはそこを探します）。Windows 版のビルドに Visual Studio は不要で、MSYS2 の GCC（MinGW-w64）を使います。MSYS2 が無ければ winget 経由の自動導入を試みます。手作業でビルドする場合は、各ワークフローファイル（`.github/workflows/build-pix68k-*.yml`）の手順がそのまま使えます。所要時間の目安は、コンパイル自体が数分、初回は依存パッケージや MSYS2 の導入を含めて 10〜20 分程度です。
+
+ビルド環境を片付けたいときは、Windows は `99-remove_build_env.bat`、macOS / Ubuntu は `99-remove_build_env.sh` を実行してください。ビルド成果物（`work/src` と `work/bin`）を削除し、Windows では MSYS2 本体のアンインストールも行います（確認しながら進みます）。macOS / Ubuntu で導入した依存パッケージ（SDL2 等）は他のソフトでも使う汎用ツールのため残します。不要な場合はスクリプト内のコメントに削除コマンドがあります。
 
 なお、本家 pix68k はホスト版（macOS / Linux / Windows で動く SDL 版）のビルド済みバイナリを配布していません（Releases にあるのは Raspberry Pi 用ベアメタル版の zip と、コマンドライン版 pix68kcli です）。特に Windows 版については、本家の文書（docs/build-and-test.md）に「手元でビルドする人向けで、Windows 版はリリースに含めず、動作も保証しない」と明記されています。このリポジトリでもビルド済みバイナリを Release 等で再配布しませんので、入手したバイナリを他所へ再配布しないでください。
 
@@ -38,8 +40,8 @@ X68000 の CG ROM（フォント ROM）は無償公開されていないため�
 
 前提：追加のインストールは原則不要です。Windows は PowerShell・curl・tar（いずれも Windows 10/11 標準）のみ、macOS と Ubuntu は標準搭載の Python 3 を使います。LZH の展開には Windows と macOS は OS 標準の tar がそのまま使えます。Ubuntu で展開ツールが無い場合は `lhasa` をインストールしてください（`sudo apt install lhasa`）。
 
-- Windows：`start.bat` を実行
-- macOS / Ubuntu：`./start.sh` を実行
+- Windows：`01-start.bat` を実行
+- macOS / Ubuntu：`./01-start.sh` を実行
 
 スクリプトは次を自動で行います（再実行しても安全で、取得済みのファイルは再利用します）。
 

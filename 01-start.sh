@@ -28,7 +28,7 @@ if [ ! -f work/rom/CGROM.DAT ]; then
     echo "freely distributed, so this kit cannot download it."
     echo "Dump it from your own machine and place it at:"
     echo "  $(pwd)/work/rom/CGROM.DAT"
-    echo "then run ./start.sh again."
+    echo "then run ./01-start.sh again."
     exit 1
 fi
 
@@ -44,7 +44,7 @@ if [ -z "$PIX" ]; then
     echo "pix68k binary not found. Build pix68k following the"
     echo "workflow files (.github/workflows/build-pix68k-*.yml),"
     echo "place 'pix68k' next to this script (or set the"
-    echo "PIX68K environment variable), and run ./start.sh again."
+    echo "PIX68K environment variable), and run ./01-start.sh again."
     exit 1
 fi
 

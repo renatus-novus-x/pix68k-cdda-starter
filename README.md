@@ -21,12 +21,14 @@ X68000 エミュレータ [pix68k](https://github.com/j3tm0t0/pix68k) の CD-ROM
   - ファイル名は SCSI の機器種・ID・セクタ長を表す命名に合わせています（`HD00_1024` = ハードディスク ID 0・セクタ長 1024 バイト、`CD60` = CD ID 6・LUN 0）
 - 手順ドキュメント（関連ソフトへのリンク付き）— [docs/guide.md](docs/guide.md)
 - セットアップスクリプト（関連ソフトと Human68k を取得し、HDD イメージを生成して起動する）
-  - Windows：`start.bat`、macOS / Ubuntu：`start.sh`
+  - Windows：`01-start.bat`、macOS / Ubuntu：`01-start.sh`
 - GitHub Actions による pix68k の自動ビルド（Windows は fork 版、macOS / Ubuntu）
+- pix68k のビルドスクリプト（ワークフローと同じ手順を手元で実行し、`work/bin/` へ配置）
+  - Windows：`00-build_pix68k.bat`、macOS / Ubuntu：`00-build_pix68k.sh`（削除は `99-remove_build_env.bat` / `99-remove_build_env.sh`）
 
 ## 必要なもの
 
-- pix68k 本体（各ワークフローファイルの手順を参考に、お使いの OS でビルドしてください。ビルド済みバイナリは Release 等での再配布はしません。入手したバイナリの再配布もご遠慮ください）
+- pix68k 本体（同梱のビルドスクリプト、または各ワークフローファイルの手順を参考に、お使いの OS でビルドしてください。ビルド済みバイナリは Release 等での再配布はしません。入手したバイナリの再配布もご遠慮ください）
 - X68000 の CG ROM イメージ（本リポジトリには含まれません。無い場合はセットアップ時に東雲フォント〈パブリックドメイン〉から代替フォント ROM を自動生成します。実機から吸い出したものがあればそちらが優先されます。IPL ROM はスクリプトが無償公開版を取得します）
 - Human68k と関連ソフトは、セットアップスクリプトが配布元から取得します
 
@@ -36,7 +38,7 @@ X68000 エミュレータ [pix68k](https://github.com/j3tm0t0/pix68k) の CD-ROM
 
 1. pix68k のバイナリをこのフォルダに置く（ワークフローファイルの手順を参考にビルドしてください）
 2. （任意）実機から吸い出した CG ROM があれば `work/rom/CGROM.DAT` に置く。無ければ代替が自動生成されます
-3. `start.bat`（Windows）または `./start.sh`（macOS / Ubuntu）を実行する
+3. `01-start.bat`（Windows）または `./01-start.sh`（macOS / Ubuntu）を実行する
 
 Human68k が起動したら、CD は D ドライブに見えます。`CDC /L` で曲目一覧、`CDC ALL` で全曲再生です。
 

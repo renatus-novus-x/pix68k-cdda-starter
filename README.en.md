@@ -21,12 +21,14 @@ This repository automates that setup so you can boot the machine, start a CD pla
   - File names follow a SCSI device naming scheme (device kind, SCSI ID, sector size): `HD00_1024` = hard disk, ID 0, 1024-byte sectors; `CD60` = CD, ID 6, LUN 0
 - Setup guide with links to the required software — [docs/guide.en.md](docs/guide.en.md)
 - Setup scripts (fetch the required software and Human68k, generate an HDD image, and boot)
-  - Windows: `start.bat`; macOS / Ubuntu: `start.sh`
+  - Windows: `01-start.bat`; macOS / Ubuntu: `01-start.sh`
 - GitHub Actions builds of pix68k (a fork for Windows; macOS / Ubuntu)
+- pix68k build scripts (run the same steps as the workflows locally and place the binary in `work/bin/`)
+  - Windows: `00-build_pix68k.bat`; macOS / Ubuntu: `00-build_pix68k.sh` (removal: `99-remove_build_env.bat` / `99-remove_build_env.sh`)
 
 ## Requirements
 
-- pix68k itself (build it on your OS following the procedure in the workflow files. This repository does not redistribute built binaries via Releases or otherwise, and please do not redistribute a binary you obtained)
+- pix68k itself (build it on your OS with the bundled build script, or following the procedure in the workflow files. This repository does not redistribute built binaries via Releases or otherwise, and please do not redistribute a binary you obtained)
 - An X68000 CG ROM image (not included in this repository. If you don't have one, the setup generates a substitute font ROM from the public-domain Shinonome fonts; a dump from your own machine takes priority when present. The scripts fetch the freely distributed IPL ROM)
 - Human68k and the related software are fetched from their distributors by the setup scripts
 
@@ -36,7 +38,7 @@ See the [setup guide](docs/guide.en.md) for details. In short:
 
 1. Place the pix68k binary in this folder (build it following the workflow files)
 2. Optionally place a CG ROM dumped from your own machine at `work/rom/CGROM.DAT`; a substitute is generated automatically otherwise
-3. Run `start.bat` (Windows) or `./start.sh` (macOS / Ubuntu)
+3. Run `01-start.bat` (Windows) or `./01-start.sh` (macOS / Ubuntu)
 
 Once Human68k boots, the CD appears as drive D. `CDC /L` lists the tracks and `CDC ALL` plays them all.
 

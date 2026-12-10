@@ -13,7 +13,9 @@ How to play CD-DA (CD audio tracks) on the pix68k X68000 emulator. The included 
 
 ## 1. pix68k binary
 
-Build pix68k on your OS following the procedure in the workflow files (`.github/workflows/build-pix68k-*.yml`), which contain every required package and command. Once built, place the binary at the top of this repository.
+Build pix68k with the bundled build script: `00-build_pix68k.bat` on Windows, or `00-build_pix68k.sh` on macOS / Ubuntu. It installs the dependencies, builds, and places the binary in `work/bin/` (where the start scripts look for it). The Windows build does not need Visual Studio; it uses MSYS2's GCC (MinGW-w64), and the script tries to install MSYS2 via winget if it is missing. To build manually, follow the workflow files (`.github/workflows/build-pix68k-*.yml`), which contain the same steps. Expect a few minutes of compiling, or roughly 10-20 minutes on a first run including dependency and MSYS2 installation.
+
+To remove the build environment again, run `99-remove_build_env.bat` on Windows or `99-remove_build_env.sh` on macOS / Ubuntu. It deletes the build artifacts (`work/src` and `work/bin`) and, on Windows, also uninstalls MSYS2 itself, asking for confirmation at each step. On macOS / Ubuntu the installed dependency packages (SDL2 and friends) are general-purpose tools and are left in place; the script's comments show the commands to remove them too if wanted.
 
 Note that upstream pix68k does not distribute prebuilt binaries of the host version (the SDL build for macOS / Linux / Windows); its Releases contain only the bare-metal Raspberry Pi zip and the pix68kcli command-line tool. For Windows in particular, the upstream documentation (docs/build-and-test.md) states that the Windows build is for people building it themselves, is not included in releases, and is not guaranteed to work. This repository likewise does not redistribute built binaries via Releases or otherwise, so please do not redistribute a binary you obtained.
 
@@ -38,8 +40,8 @@ The IPL ROM is part of Sharp's free release: the start script automatically fetc
 
 Nothing extra to install in principle. Windows uses only PowerShell, curl and tar (all built into Windows 10/11); macOS and Ubuntu use the bundled Python 3. For LZH extraction, the tar bundled with Windows and macOS works as-is. On Ubuntu, install `lhasa` if no extractor is present (`sudo apt install lhasa`).
 
-- Windows: run `start.bat`
-- macOS / Ubuntu: run `./start.sh`
+- Windows: run `01-start.bat`
+- macOS / Ubuntu: run `./01-start.sh`
 
 The script does the following automatically (safe to re-run; downloads are cached):
 
