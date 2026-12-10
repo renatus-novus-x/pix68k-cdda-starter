@@ -1,4 +1,4 @@
-# Build the bootable Human68k SCSI HDD image (CDDA.HDS) for pix68k-cdda-starter.
+# Build the bootable Human68k SCSI HDD image (HD00_1024_CDDA.HDS) for pix68k-cdda-starter.
 #
 # The image is a 40 MB SCSI disk image (HDS) in the X68SCSI1 format that
 # the X68030 built-in SCSI IPL expects:

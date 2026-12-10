@@ -48,7 +48,7 @@ The script does the following automatically (safe to re-run; downloads are cache
    - IPLROM30.DAT (X68000 LIBRARY)
    - CDDRV.SYS 0.09 (Vector): https://www.vector.co.jp/soft/dl/x68/hardware/se021968.html
    - CDC 1.10 / CDCLUN (TNB Seisakusho): https://tnb製作所.com/
-2. Builds the bootable HDD image `work/CDDA.HDS` (40 MB): a full Human68k 3.02 installation plus the CDDRV.SYS CD-ROM driver (configured for SCSI ID 6) and the CDC CD player
+2. Builds the bootable HDD image `work/HD00_1024_CDDA.HDS` (40 MB): a full Human68k 3.02 installation plus the CDDRV.SYS CD-ROM driver (configured for SCSI ID 6) and the CDC CD player
 3. Generates `work/pix68k.cfg` (X68030, 4 MB RAM, HDD at SCSI ID 0, CD at SCSI ID 6) and starts pix68k with `--config`. Settings saved from pix68k's menu are written back to this file
 4. Launches pix68k
 
@@ -78,7 +78,7 @@ Audio is mixed directly into pix68k's sound output (the same idea as a real CD-R
 
 ### Also verifying data reading (optional)
 
-The kit also includes a mixed-mode disc, `cdda/CDDA_TEST_MIXED.cue` (a data track plus 5 audio tracks), if you want to verify CD-ROM data reading as well. Point the `cd=` line in `work/pix68k.cfg` at that CUE sheet and restart. On the drive assigned by the CDDRV.SYS driver (drive D in this kit's configuration; the driver's boot message also shows `(D:)`):
+The kit also includes a mixed-mode disc, `cdda/CD60_TEST_MIXED.CUE` (a data track plus 5 audio tracks), if you want to verify CD-ROM data reading as well. Point the `cd=` line in `work/pix68k.cfg` at that CUE sheet and restart. On the drive assigned by the CDDRV.SYS driver (drive D in this kit's configuration; the driver's boot message also shows `(D:)`):
 
 ```
 D:

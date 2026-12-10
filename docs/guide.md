@@ -48,7 +48,7 @@ X68000 の CG ROM（フォント ROM）は無償公開されていないため�
    - IPLROM30.DAT（X68000 LIBRARY）
    - CDDRV.SYS 0.09（Vector）: https://www.vector.co.jp/soft/dl/x68/hardware/se021968.html
    - CDC 1.10 / CDCLUN（TNB製作所）: https://tnb製作所.com/
-2. 起動用 HDD イメージ `work/CDDA.HDS`（40MB）を生成する。中身は Human68k 3.02 一式に、CD-ROM ドライバ CDDRV.SYS（SCSI ID 6 用に設定済み）と CD プレイヤー CDC を組み込んだものです
+2. 起動用 HDD イメージ `work/HD00_1024_CDDA.HDS`（40MB）を生成する。中身は Human68k 3.02 一式に、CD-ROM ドライバ CDDRV.SYS（SCSI ID 6 用に設定済み）と CD プレイヤー CDC を組み込んだものです
 3. 設定ファイル `work/pix68k.cfg`（機種 X68030、メモリ 4MB、HDD は SCSI ID 0、CD は SCSI ID 6）を生成し、`--config` で指定して pix68k を起動する。pix68k のメニューで設定を保存すると、このファイルに書き戻されます
 
 CGROM.DAT が無い場合は代替フォント ROM が自動生成されます（上記2）。生成にも失敗した場合のみ、その旨を表示して止まります。
@@ -77,7 +77,7 @@ CDC ALL
 
 ### データ読み取りも確認したい場合（任意）
 
-同梱の混合版ディスク `cdda/CDDA_TEST_MIXED.cue`（データトラック＋オーディオ 5 トラック）に差し替えると、CD-ROM としてのデータ読み取りも確認できます。`work/pix68k.cfg` の `cd=` の行をこの CUE シートに書き換えて再起動してください。CD-ROM ドライバ CDDRV.SYS が割り当てたドライブ（このキットの構成では D ドライブ。起動時の CDDRV.SYS のメッセージにも `(D:)` と表示されます）で：
+同梱の混合版ディスク `cdda/CD60_TEST_MIXED.CUE`（データトラック＋オーディオ 5 トラック）に差し替えると、CD-ROM としてのデータ読み取りも確認できます。`work/pix68k.cfg` の `cd=` の行をこの CUE シートに書き換えて再起動してください。CD-ROM ドライバ CDDRV.SYS が割り当てたドライブ（このキットの構成では D ドライブ。起動時の CDDRV.SYS のメッセージにも `(D:)` と表示されます）で：
 
 ```
 D:

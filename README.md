@@ -15,9 +15,10 @@ X68000 エミュレータ [pix68k](https://github.com/j3tm0t0/pix68k) の CD-ROM
 ## 含まれるもの
 
 - `cdda/` — 著作権フリーの CD-DA テストディスク
-  - `CDDA_TEST.wav` + `CDDA_TEST.cue`：音楽 CD 形式（オーディオのみ 5 トラック）。スタートスクリプトの既定はこちら
-  - `CDDA_TEST_MIXED.bin` + `CDDA_TEST_MIXED.cue`：データトラック（ISO 9660）＋オーディオ 5 トラック。CD-ROM としてのデータ読み取りも確認したい場合用
+  - `CD60_TEST.WAV` + `CD60_TEST.CUE`：音楽 CD 形式（オーディオのみ 5 トラック）。スタートスクリプトの既定はこちら
+  - `CD60_TEST_MIXED.BIN` + `CD60_TEST_MIXED.CUE`：データトラック（ISO 9660）＋オーディオ 5 トラック。CD-ROM としてのデータ読み取りも確認したい場合用
   - トラック内容は `cdda/TRACKS.txt` を参照（テストトーン、ステレオ確認、自作アルペジオ、周波数スイープ）。すべて合成・生成したデータで、第三者の著作物を含みません
+  - ファイル名は SCSI の機器種・ID・セクタ長を表す命名に合わせています（`HD00_1024` = ハードディスク ID 0・セクタ長 1024 バイト、`CD60` = CD ID 6・LUN 0）
 - 手順ドキュメント（関連ソフトへのリンク付き）— [docs/guide.md](docs/guide.md)
 - セットアップスクリプト（関連ソフトと Human68k を取得し、HDD イメージを生成して起動する）
   - Windows：`start.bat`、macOS / Ubuntu：`start.sh`

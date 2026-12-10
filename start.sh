@@ -12,13 +12,13 @@ if [ -z "$PY" ]; then
 fi
 
 "$PY" tools/fetch.py
-"$PY" tools/make_hdd.py --staging work/staging --out work/CDDA.HDS
+"$PY" tools/make_hdd.py --staging work/staging --out work/HD00_1024_CDDA.HDS
 
 cat > work/pix68k.cfg <<'EOF'
 cpu=68030
 ram=4
-sc0=CDDA.HDS
-cd=../cdda/CDDA_TEST.cue
+sc0=HD00_1024_CDDA.HDS
+cd=../cdda/CD60_TEST.CUE
 cd_id=6
 EOF
 
