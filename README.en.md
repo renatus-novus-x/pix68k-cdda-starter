@@ -4,13 +4,27 @@
 
 [English](README.en.md) | [日本語](README.md)
 
-A starter kit for trying CD-DA (CD audio track playback) on the pix68k X68000 emulator: setup guide, auto-generated Human68k HDD image, copyright-free test CD data, and CI builds for Windows, macOS and Ubuntu.
+A starter kit for playing CD audio tracks (CD-DA) on the pix68k X68000 emulator. Run two scripts and a Human68k environment with a CD-ROM driver installed is built automatically, ready to play the included copyright-free test disc (5 audio tracks) in a CD player. Fetching Human68k and the driver, and generating the boot HDD image, are all handled by the scripts.
 
-## What is this?
+## Quick start
 
-The CD-ROM emulation in [pix68k](https://github.com/j3tm0t0/pix68k) implements the CD-DA playback commands (PLAY AUDIO and friends). Actually hearing audio tracks, however, requires a Human68k environment with a CD-DA-capable CD-ROM driver installed, plus a CD image that contains audio tracks — and getting there is not obvious.
+1. Prepare pix68k — build it by running `00-build_pix68k.bat` (Windows) or `./00-build_pix68k.sh` (macOS / Ubuntu), or place a pre-built binary in `work/bin/`
+   - Windows: nothing extra to install (MSYS2, which the build needs, is installed automatically; Visual Studio is not required)
+   - macOS: Homebrew is required (the dependencies and lhasa, for LZH extraction, are installed automatically)
+   - Ubuntu: the dependencies are installed automatically with sudo
+   - Expect roughly 10-20 minutes on a first run including installation, and a few minutes afterwards
+2. Optionally place a CG ROM dumped from your own machine at `work/rom/CGROM.DAT`; a substitute is generated automatically otherwise
+3. Run `01-start.bat` (Windows) or `./01-start.sh` (macOS / Ubuntu)
 
-This repository automates that setup so you can boot the machine, start a CD player, and hear the test disc, reproducibly.
+Once Human68k boots, the CD appears as drive D. `CDC /L` lists the tracks (5) and `CDC ALL` plays them all; the first track is a 1 kHz test tone.
+
+See the [setup guide](docs/guide.en.md) for details and troubleshooting.
+
+## Requirements
+
+- pix68k itself (build it with the bundled build script `00-build_pix68k.bat` / `00-build_pix68k.sh`, or place a pre-built binary in `work/bin/` and use that. This repository does not redistribute built binaries via Releases or otherwise, and please do not redistribute a binary you obtained)
+- An X68000 CG ROM image (not included in this repository. If you don't have one, the setup generates a substitute font ROM from the public-domain Shinonome fonts; a dump from your own machine takes priority when present. The scripts fetch the freely distributed IPL ROM)
+- Human68k and the related software are fetched from their distributors by the setup scripts
 
 ## Contents
 
@@ -22,26 +36,33 @@ This repository automates that setup so you can boot the machine, start a CD pla
 - Setup guide with links to the required software — [docs/guide.en.md](docs/guide.en.md)
 - Setup scripts (fetch the required software and Human68k, generate an HDD image, and boot)
   - Windows: `01-start.bat`; macOS / Ubuntu: `01-start.sh`
-- GitHub Actions builds of pix68k (a fork for Windows; macOS / Ubuntu)
 - pix68k build scripts (run the same steps as the workflows locally and place the binary in `work/bin/`)
   - Windows: `00-build_pix68k.bat`; macOS / Ubuntu: `00-build_pix68k.sh` (removal: `99-remove_build_env.bat` / `99-remove_build_env.sh`)
+- GitHub Actions builds of pix68k (a fork for Windows; upstream for macOS / Ubuntu)
 
-## Requirements
+## Background
 
-- pix68k itself (build it with the bundled build script `00-build_pix68k.bat` / `00-build_pix68k.sh`, or place a pre-built binary in `work/bin/` and use that. This repository does not redistribute built binaries via Releases or otherwise, and please do not redistribute a binary you obtained)
-- An X68000 CG ROM image (not included in this repository. If you don't have one, the setup generates a substitute font ROM from the public-domain Shinonome fonts; a dump from your own machine takes priority when present. The scripts fetch the freely distributed IPL ROM)
-- Human68k and the related software are fetched from their distributors by the setup scripts
+The CD-ROM emulation in pix68k implements the CD-DA playback commands (PLAY AUDIO and friends). Actually hearing audio tracks, however, requires a Human68k environment with a CD-DA-capable CD-ROM driver installed, plus a CD image that contains audio tracks — and getting there is not obvious. This repository automates that setup so you can boot the machine, start a CD player, and hear the test disc, reproducibly.
 
-## Usage
+## Limitations
 
-See the [setup guide](docs/guide.en.md) for details. In short:
-
-1. Prepare pix68k — build it by running `00-build_pix68k.bat` (Windows) or `./00-build_pix68k.sh` (macOS / Ubuntu), or place a pre-built binary in `work/bin/`
-2. Optionally place a CG ROM dumped from your own machine at `work/rom/CGROM.DAT`; a substitute is generated automatically otherwise
-3. Run `01-start.bat` (Windows) or `./01-start.sh` (macOS / Ubuntu)
-
-Once Human68k boots, the CD appears as drive D. `CDC /L` lists the tracks and `CDC ALL` plays them all.
+- Built pix68k binaries are not redistributed. Build it yourself or obtain it from its distributor
+- The substitute CG ROM is generated from the Shinonome fonts, so its glyphs differ from the real machine's font. Place a CG ROM dumped from your own machine to use the original
+- The Windows build of pix68k needs three DLLs at runtime (SDL2.dll, SDL3.dll, libiconv-2.dll). The build script places all three; copy all three if you do it manually (see the setup guide)
+- On macOS, LZH extraction needs lhasa (the build script installs it automatically)
 
 ## Status
 
-The starter kit is complete and verified: on the X68030 configuration, Human68k boots, the CD data track is readable, and CD-DA playback through CDC is confirmed.
+Verified end to end — build, boot, and CD-DA playback — on real Windows, macOS and Ubuntu machines (2026-12-10; X68030 configuration, Human68k boots, the CD is recognized as drive D, and playback through CDC is confirmed).
+
+## Acknowledgements
+
+This kit stands on the following software and materials. Many thanks to their authors.
+
+- [pix68k](https://github.com/j3tm0t0/pix68k) (j3tm0t0) — the X68000 emulator itself
+- [pix68k fork](https://github.com/x68k-xvi/pix68k) (x68k-xvi) — the Windows build
+- Human68k 3.02 and the IPL ROM — Sharp's free release, fetched via the X68000 LIBRARY
+- CDDRV.SYS — CD-ROM driver, fetched via Vector
+- CDC / CDCLUN (TNB Seisakusho) — the CD player
+- [Shinonome fonts](http://openlab.ring.gr.jp/efont/dist/shinonome/) (efont project, public domain) — the source for the substitute CG ROM
+- [XEiJ](http://stdkmd.net/xeij/) (Makoto Kamada) — referenced for the substitute CG ROM layout
