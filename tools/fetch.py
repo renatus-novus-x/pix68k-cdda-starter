@@ -22,6 +22,9 @@ On Windows, the built-in tar.exe (bsdtar) reads these LZH archives.
 The bsdtar bundled with macOS cannot extract them (the -lh5- archives
 fail with "bsdtar: (null)"), so on macOS install `lhasa` via Homebrew
 (`brew install lhasa`); 00-build_pix68k.sh installs it for you.
+Even lhasa cannot create the one member whose name is raw Shift_JIS
+on a UTF-8 filesystem; extract() keeps its partial result and
+repair_license_txt() recovers that member via stdout.
 On Ubuntu, install `lhasa` (or `libarchive-tools`) if none is present.
 """
 import http.cookiejar
@@ -106,6 +109,13 @@ def extractors():
     return found
 
 
+def _has_files(destdir):
+    for _dp, _dn, fn in os.walk(destdir):
+        if fn:
+            return True
+    return False
+
+
 def extract(archive, destdir):
     os.makedirs(destdir, exist_ok=True)
     tried = []
@@ -122,6 +132,17 @@ def extract(archive, destdir):
             rc = subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode
         if rc == 0:
             print("extract", os.path.basename(archive), "with", name)
+            return
+        if name == "lha" and _has_files(destdir):
+            # lhasa on a UTF-8 filesystem (macOS APFS) cannot create
+            # members whose names are raw Shift_JIS bytes, and exits
+            # non-zero even though every other member extracted fine.
+            # Keep the partial extraction: the caller verifies the
+            # files it actually needs, and repair_license_txt()
+            # recovers the one member known to be affected.
+            print("extract", os.path.basename(archive),
+                  "with lha (partial: a member with a non-UTF-8 "
+                  "file name could not be created)")
             return
         tried.append(name)
         # A failed tool may have left a partial extraction behind;
@@ -149,6 +170,31 @@ def find_file(base, want_lower):
             if fn.lower() == want_lower:
                 return os.path.join(dirpath, fn)
     return None
+
+
+def repair_license_txt():
+    """HUMAN302.LZH contains one member whose name is raw Shift_JIS
+    (the license text, "許諾条件.txt" when decoded). On a UTF-8
+    filesystem lhasa cannot create that file, so it is missing after
+    extraction. Recover its contents through lha's print-to-stdout
+    mode, which needs no file name, and store it under its decoded
+    name; make_hdd.py picks up any non-ASCII .txt in the human/
+    root and stores it in the image as LICENSE.TXT."""
+    human_dir = os.path.join(STG, "human")
+    if not os.path.isdir(human_dir):
+        return
+    for bn in os.listdir(os.fsencode(human_dir)):
+        if bn.endswith(b".txt") and not all(32 <= b < 127 for b in bn):
+            return  # already there
+    lha = shutil.which("lha")
+    if not lha:
+        return
+    out = subprocess.run([lha, "pq", os.path.join(DL, "HUMAN302.LZH"),
+                          "*.txt"], capture_output=True)
+    if out.returncode == 0 and out.stdout:
+        with open(os.path.join(human_dir, "許諾条件.txt"), "wb") as f:
+            f.write(out.stdout)
+        print("staged human/許諾条件.txt (recovered via lha stdout)")
 
 
 def main():
@@ -179,6 +225,8 @@ def main():
                 sys.exit("file not found in %s: %s" % (arc, copy[0]))
             shutil.copyfile(src, os.path.join(STG, copy[1]))
             print("staged", copy[1])
+
+    repair_license_txt()
 
     ipl = find_file(os.path.join(tmp, "ipl30"), "iplrom30.dat")
     if ipl and not os.path.exists(os.path.join(ROM, "IPLROM30.DAT")):
