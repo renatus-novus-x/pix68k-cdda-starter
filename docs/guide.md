@@ -13,7 +13,7 @@ X68000 エミュレータ pix68k 上で、CD-DA（CD の音声トラック）を
 
 ## 1. pix68k のバイナリ
 
-pix68k 本体は、同梱のビルドスクリプトでビルドできます。Windows は `00-build_pix68k.bat`、macOS / Ubuntu は `00-build_pix68k.sh` を実行すると、依存パッケージの導入からビルドまでを自動で行い、バイナリを `work/bin/` に置きます（スタートスクリプトはそこを探します）。Windows 版のビルドに Visual Studio は不要で、MSYS2 の GCC（MinGW-w64）を使います。MSYS2 が無ければ winget 経由の自動導入を試みます。手作業でビルドする場合は、各ワークフローファイル（`.github/workflows/build-pix68k-*.yml`）の手順がそのまま使えます。所要時間の目安は、コンパイル自体が数分、初回は依存パッケージや MSYS2 の導入を含めて 10〜20 分程度です。
+pix68k 本体は、同梱のビルドスクリプトでビルドできます。Windows は `00-build_pix68k.bat`、macOS / Ubuntu は `00-build_pix68k.sh` を実行すると、依存パッケージの導入からビルドまでを自動で行い、バイナリを `work/bin/` に置きます（スタートスクリプトはそこを探します）。Windows 版のビルドに Visual Studio は不要で、MSYS2 の GCC（MinGW-w64）を使います。なお現在の MSYS2 の SDL2 パッケージは互換層（sdl2-compat）の提供に変わっており、実行時に SDL3.dll も必要です。さらに SDL3.dll は libiconv-2.dll に依存するため、それも無いと「Failed loading SDL3 library.」と表示されて起動しません。ビルドスクリプトは SDL2.dll、SDL3.dll、libiconv-2.dll の3つを `work/bin/` に置くので、手作業でコピーする場合は3つとも揃えてください。MSYS2 が無ければ winget 経由の自動導入を試みます。手作業でビルドする場合は、各ワークフローファイル（`.github/workflows/build-pix68k-*.yml`）の手順がそのまま使えます。所要時間の目安は、コンパイル自体が数分、初回は依存パッケージや MSYS2 の導入を含めて 10〜20 分程度です。
 
 ビルド環境を片付けたいときは、Windows は `99-remove_build_env.bat`、macOS / Ubuntu は `99-remove_build_env.sh` を実行してください。ビルド成果物（`work/src` と `work/bin`）を削除し、Windows では MSYS2 本体のアンインストールも行います（確認しながら進みます）。macOS / Ubuntu で導入した依存パッケージ（SDL2 等）は他のソフトでも使う汎用ツールのため残します。不要な場合はスクリプト内のコメントに削除コマンドがあります。
 

@@ -1,5 +1,5 @@
 # Build pix68k (x68k-xvi fork, windows-release branch) for Windows and
-# place pix68k.exe + SDL2.dll in work\bin\, where 01-start.bat looks for
+# place pix68k.exe + SDL2.dll + SDL3.dll + libiconv-2.dll in work\bin\, where 01-start.bat looks for
 # them. The steps mirror .github/workflows/build-pix68k-windows.yml.
 #
 # Visual Studio is NOT required. The build uses the MSYS2 UCRT64
@@ -72,6 +72,8 @@ cmake -S work/src/pix68k -B work/src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -
 cmake --build work/src/build -j
 cp work/src/build/pix68k.exe work/bin/
 cp /ucrt64/bin/SDL2.dll work/bin/
+cp /ucrt64/bin/SDL3.dll work/bin/
+cp /ucrt64/bin/libiconv-2.dll work/bin/
 echo "Built: work/bin/pix68k.exe"
 "@
 Write-Host "Installing packages and building pix68k..."

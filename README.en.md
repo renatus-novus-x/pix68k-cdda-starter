@@ -28,7 +28,7 @@ This repository automates that setup so you can boot the machine, start a CD pla
 
 ## Requirements
 
-- pix68k itself (build it on your OS with the bundled build script, or following the procedure in the workflow files. This repository does not redistribute built binaries via Releases or otherwise, and please do not redistribute a binary you obtained)
+- pix68k itself (build it with the bundled build script `00-build_pix68k.bat` / `00-build_pix68k.sh`, or place a pre-built binary in `work/bin/` and use that. This repository does not redistribute built binaries via Releases or otherwise, and please do not redistribute a binary you obtained)
 - An X68000 CG ROM image (not included in this repository. If you don't have one, the setup generates a substitute font ROM from the public-domain Shinonome fonts; a dump from your own machine takes priority when present. The scripts fetch the freely distributed IPL ROM)
 - Human68k and the related software are fetched from their distributors by the setup scripts
 
@@ -36,7 +36,7 @@ This repository automates that setup so you can boot the machine, start a CD pla
 
 See the [setup guide](docs/guide.en.md) for details. In short:
 
-1. Place the pix68k binary in this folder (build it following the workflow files)
+1. Prepare pix68k — build it by running `00-build_pix68k.bat` (Windows) or `./00-build_pix68k.sh` (macOS / Ubuntu), or place a pre-built binary in `work/bin/`
 2. Optionally place a CG ROM dumped from your own machine at `work/rom/CGROM.DAT`; a substitute is generated automatically otherwise
 3. Run `01-start.bat` (Windows) or `./01-start.sh` (macOS / Ubuntu)
 

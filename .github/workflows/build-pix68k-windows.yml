@@ -49,6 +49,8 @@ jobs:
           mkdir -p dist
           cp build/pix68k.exe dist/
           cp /ucrt64/bin/SDL2.dll dist/
+          cp /ucrt64/bin/SDL3.dll dist/
+          cp /ucrt64/bin/libiconv-2.dll dist/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
