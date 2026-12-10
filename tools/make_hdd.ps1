@@ -50,15 +50,15 @@ $AUTOEXEC_BAT = (@(
 ) -join "`r`n") + "`r`n"
 $ENC = [System.Text.Encoding]::ASCII
 
-function U16BE([int]$v) { [byte[]]@( ($v -shr 8) -band 0xFF, $v -band 0xFF ) }
+function U16BE([int]$v) { ,[byte[]]@( (($v -shr 8) -band 0xFF), ($v -band 0xFF) ) }
 function U32BE([long]$v) {
-    [byte[]]@( ($v -shr 24) -band 0xFF, ($v -shr 16) -band 0xFF,
-               ($v -shr 8) -band 0xFF, $v -band 0xFF )
+    ,[byte[]]@( (($v -shr 24) -band 0xFF), (($v -shr 16) -band 0xFF),
+               (($v -shr 8) -band 0xFF), ($v -band 0xFF) )
 }
-function U16LE([int]$v) { [byte[]]@( $v -band 0xFF, ($v -shr 8) -band 0xFF ) }
+function U16LE([int]$v) { ,[byte[]]@( ($v -band 0xFF), (($v -shr 8) -band 0xFF) ) }
 function U32LE([long]$v) {
-    [byte[]]@( $v -band 0xFF, ($v -shr 8) -band 0xFF,
-               ($v -shr 16) -band 0xFF, ($v -shr 24) -band 0xFF )
+    ,[byte[]]@( ($v -band 0xFF), (($v -shr 8) -band 0xFF),
+               (($v -shr 16) -band 0xFF), (($v -shr 24) -band 0xFF) )
 }
 function SetAt([byte[]]$Img, [long]$Off, [byte[]]$Data) {
     [Array]::Copy($Data, 0, $Img, $Off, $Data.Length)
@@ -67,7 +67,7 @@ function CatBytes([byte[]]$a, [byte[]]$b) {
     $r = New-Object byte[] ($a.Length + $b.Length)
     [Array]::Copy($a, 0, $r, 0, $a.Length)
     [Array]::Copy($b, 0, $r, $a.Length, $b.Length)
-    $r
+    ,$r
 }
 function IndexOfBytes([byte[]]$Hay, [byte[]]$Needle, [int]$Start) {
     for ($i = $Start; $i -le $Hay.Length - $Needle.Length; $i++) {
@@ -185,7 +185,7 @@ function Make-Entry([string]$Name, [int]$Attr = 0x20) {
     }
     [Array]::Copy((U16LE $FAT_TIME), 0, $e, 22, 2)
     [Array]::Copy((U16LE $FAT_DATE), 0, $e, 24, 2)
-    $e
+    ,$e
 }
 
 $script:Want = @{}
@@ -270,8 +270,9 @@ function Build-Tree {
         [void]$root.Add(@{ E = (Make-Entry $u 0x10); C = $sub })
     }
     # expected contents for verification
+    $humanFull = [IO.Path]::GetFullPath($human)
     Get-ChildItem $human -Recurse -File | ForEach-Object {
-        $rel = $_.FullName.Substring($human.Length + 1).Replace("\", "/").ToUpper()
+        $rel = $_.FullName.Substring($humanFull.Length + 1).Replace("\", "/").ToUpper()
         if ($rel -eq "CONFIG.SYS" -or $rel -eq "AUTOEXEC.BAT") { return }
         if ($rel -match '[^\x20-\x7E]') { return }
         if (-not $script:Want.ContainsKey($rel)) {
@@ -281,6 +282,7 @@ function Build-Tree {
     ,$root
 }
 
+$script:VGot = $null
 function Verify-Image([byte[]]$Img) {
     $layout = Fat16-Layout $PART_SECTORS
     $fatSectors = $layout[0]
@@ -288,52 +290,55 @@ function Verify-Image([byte[]]$Img) {
     $fatAt = $part + $SECTOR
     $rootAt = $fatAt + $FAT_COPIES * $fatSectors * $SECTOR
     $dataAt = $rootAt + $ROOT_ENTRIES * $ENTRY_BYTES
-    $got = @{}
-    $walk = {
-        param([byte[]]$Bytes, [string]$Prefix)
+    $script:VGot = @{}
+    $rootBytes = New-Object byte[] ($ROOT_ENTRIES * $ENTRY_BYTES)
+    [Array]::Copy($Img, $rootAt, $rootBytes, 0, $rootBytes.Length)
+    $stack = New-Object System.Collections.Stack
+    $stack.Push(@($rootBytes, ""))
+    while ($stack.Count -gt 0) {
+        $item = $stack.Pop()
+        [byte[]]$Bytes = $item[0]; [string]$Prefix = $item[1]
         for ($i = 0; $i + 32 -le $Bytes.Length; $i += 32) {
             $e = New-Object byte[] 32
             [Array]::Copy($Bytes, $i, $e, 0, 32)
             if ($e[0] -eq 0) { break }
             if ($e[0] -eq 0xE5) { continue }
-            $base = $ENC.GetString($e[0..7]).TrimEnd()
-            $ext = $ENC.GetString($e[8..10]).TrimEnd()
-            $over = $ENC.GetString($e[12..21])
+            $base = $ENC.GetString([byte[]]$e[0..7]).TrimEnd()
+            $ext = $ENC.GetString([byte[]]$e[8..10]).TrimEnd()
+            $over = $ENC.GetString([byte[]]$e[12..21])
             $nul = $over.IndexOf([char]0)
             if ($nul -ge 0) { $over = $over.Substring(0, $nul) }
             $over = $over.TrimEnd()
             $nm = $base + $over + $(if ($ext) { ".$ext" } else { "" })
             if ($nm -eq "." -or $nm -eq "..") { continue }
-            $cl = $e[26] -bor ($e[27] -shl 8)
-            $sz = $e[28] -bor ($e[29] -shl 8) -bor ($e[30] -shl 16) -bor ($e[31] -shl 24)
+            $cl = [int]$e[26] -bor ([int]$e[27] -shl 8)
+            $sz = [int]$e[28] -bor ([int]$e[29] -shl 8) -bor ([int]$e[30] -shl 16) -bor ([int]$e[31] -shl 24)
             $attr = $e[11]
             if ($attr -band 0x08) { continue }
             $ms = New-Object IO.MemoryStream
             $c = $cl
             while ($c -ge 2 -and $c -lt 0xFFF8) {
                 $ms.Write($Img, $dataAt + ($c - 2) * $SECTOR, $SECTOR)
-                $c = $Img[$fatAt + $c * 2] -bor ($Img[$fatAt + $c * 2 + 1] -shl 8)
+                $c = ([int]$Img[$fatAt + $c * 2] -shl 8) -bor [int]$Img[$fatAt + $c * 2 + 1]
             }
-            $data = $ms.ToArray()
-            if ($attr -band 0x10) { & $walk $data "$Prefix$nm/" }
-            else {
+            [byte[]]$data = $ms.ToArray()
+            if ($attr -band 0x10) {
+                $stack.Push(@($data, "$Prefix$nm/"))
+            } else {
                 if ($sz -eq 0) { $data = [byte[]]@() }
-                elseif ($sz -lt $data.Length) { $data = $data[0..($sz - 1)] }
-                $got["$Prefix$nm"] = $data
+                elseif ($sz -lt $data.Length) { $data = [byte[]]$data[0..($sz - 1)] }
+                $script:VGot["$Prefix$nm"] = $data
             }
         }
     }
-    $rootBytes = New-Object byte[] ($ROOT_ENTRIES * $ENTRY_BYTES)
-    [Array]::Copy($Img, $rootAt, $rootBytes, 0, $rootBytes.Length)
-    & $walk $rootBytes ""
     $bad = @()
     foreach ($k in $script:Want.Keys) {
-        if (-not $got.ContainsKey($k)) { $bad += $k; continue }
-        $a = $script:Want[$k]; $b = $got[$k]
+        if (-not $script:VGot.ContainsKey($k)) { $bad += $k; continue }
+        $a = $script:Want[$k]; $b = $script:VGot[$k]
         if ($a.Length -ne $b.Length) { $bad += $k; continue }
         for ($i = 0; $i -lt $a.Length; $i++) { if ($a[$i] -ne $b[$i]) { $bad += $k; break } }
     }
-    @{ Got = $got; Bad = $bad }
+    @{ Got = $script:VGot; Bad = $bad }
 }
 
 # --- main ---
@@ -385,6 +390,8 @@ $result = Verify-Image $script:Img
 $got = $result.Got; $bad = $result.Bad
 Write-Host "files in image: $($got.Count) / expected: $($script:Want.Count)"
 Write-Host "mismatches: $(if ($bad.Count) { $bad -join ', ' } else { 'none' })"
-$hash = (Get-FileHash $Out -Algorithm SHA256).Hash.ToLower()
-Write-Host "image: $Out $($script:Img.Length) bytes, sha256 $($hash.Substring(0, 16))"
+$sha = [System.Security.Cryptography.SHA256]::Create()
+try { $hashBytes = $sha.ComputeHash([IO.File]::ReadAllBytes($Out)) } finally { $sha.Dispose() }
+$hash = -join ($hashBytes[0..7] | ForEach-Object { $_.ToString("x2") })
+Write-Host "image: $Out $($script:Img.Length) bytes, sha256 $hash"
 if ($bad.Count) { throw "verification failed" }

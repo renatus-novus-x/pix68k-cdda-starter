@@ -40,7 +40,7 @@ jobs:
       - name: Build
         shell: msys2 {0}
         run: |
-          cmake -S pix68k -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S pix68k -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPIX68K_REQUIRE_SDL2=ON
           cmake --build build -j
 
       - name: Collect binaries

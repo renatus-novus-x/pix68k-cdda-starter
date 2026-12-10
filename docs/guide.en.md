@@ -49,7 +49,7 @@ The script does the following automatically (safe to re-run; downloads are cache
    - CDDRV.SYS 0.09 (Vector): https://www.vector.co.jp/soft/dl/x68/hardware/se021968.html
    - CDC 1.10 / CDCLUN (TNB Seisakusho): https://tnb製作所.com/
 2. Builds the bootable HDD image `work/CDDA.HDS` (40 MB): a full Human68k 3.02 installation plus the CDDRV.SYS CD-ROM driver (configured for SCSI ID 6) and the CDC CD player
-3. Generates `work/pix68k.cfg` (X68030, HDD at SCSI ID 0, CD at SCSI ID 6)
+3. Generates `work/pix68k.cfg` (X68030, 4 MB RAM, HDD at SCSI ID 0, CD at SCSI ID 6) and starts pix68k with `--config`. Settings saved from pix68k's menu are written back to this file
 4. Launches pix68k
 
 If CGROM.DAT is missing, a substitute font ROM is generated automatically (see 2 above). The script stops with an explanation only if that generation also fails.
@@ -89,7 +89,7 @@ Audio is mixed directly into pix68k's sound output (the same idea as a real CD-R
 
 ## 5. Use your own CD
 
-Edit the `cd=` line in `work/pix68k.cfg` to point at your own CD image's CUE sheet. Supported forms:
+Edit the `cd=` line in `work/pix68k.cfg` to point at your own CD image's CUE sheet (paths are resolved relative to the folder containing the config file). Supported forms:
 
 - Music CDs: a single WAV file + CUE sheet (an Exact Audio Copy "copy image and create CUE sheet, uncompressed" rip is the reliable form)
 - Game CDs etc.: a BIN (IMG) file + a CUE / CCD / CDM sheet with the same base name

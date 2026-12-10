@@ -16,6 +16,7 @@ fi
 
 cat > work/pix68k.cfg <<'EOF'
 cpu=68030
+ram=4
 sc0=CDDA.HDS
 cd=../cdda/CDDA_TEST_MIXED.cue
 cd_id=6
@@ -32,7 +33,7 @@ if [ ! -f work/rom/CGROM.DAT ]; then
 fi
 
 PIX=""
-for c in ${PIX68K:-} ./pix68k ./pix68k.exe "$(command -v pix68k || true)"; do
+for c in ${PIX68K:-} work/bin/pix68k work/bin/pix68k.exe ./pix68k ./pix68k.exe "$(command -v pix68k || true)"; do
     if [ -n "$c" ] && [ -x "$c" ]; then
         PIX="$c"
         break

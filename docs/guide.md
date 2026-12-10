@@ -49,8 +49,7 @@ X68000 の CG ROM（フォント ROM）は無償公開されていないため�
    - CDDRV.SYS 0.09（Vector）: https://www.vector.co.jp/soft/dl/x68/hardware/se021968.html
    - CDC 1.10 / CDCLUN（TNB製作所）: https://tnb製作所.com/
 2. 起動用 HDD イメージ `work/CDDA.HDS`（40MB）を生成する。中身は Human68k 3.02 一式に、CD-ROM ドライバ CDDRV.SYS（SCSI ID 6 用に設定済み）と CD プレイヤー CDC を組み込んだものです
-3. 設定ファイル `work/pix68k.cfg`（機種 X68030、HDD は SCSI ID 0、CD は SCSI ID 6）を生成する
-4. pix68k を起動する
+3. 設定ファイル `work/pix68k.cfg`（機種 X68030、メモリ 4MB、HDD は SCSI ID 0、CD は SCSI ID 6）を生成し、`--config` で指定して pix68k を起動する。pix68k のメニューで設定を保存すると、このファイルに書き戻されます
 
 CGROM.DAT が無い場合は代替フォント ROM が自動生成されます（上記2）。生成にも失敗した場合のみ、その旨を表示して止まります。
 
@@ -89,7 +88,7 @@ CDC ALL
 
 ## 5. 自分の CD で試す
 
-`work/pix68k.cfg` の `cd=` の行を、自分の CD イメージの CUE シートに書き換えます。対応する形式は次の通りです。
+`work/pix68k.cfg` の `cd=` の行を、自分の CD イメージの CUE シートに書き換えます（パスは設定ファイルのあるフォルダからの相対で解釈されます）。対応する形式は次の通りです。
 
 - 音楽 CD：1 本の WAV ファイル + CUE シート（Exact Audio Copy の「CD イメージをコピーし CUE シートを作成（無圧縮）」で作成したものが確実です）
 - ゲーム等の CD：BIN（IMG）ファイル + CUE / CCD / CDM シート（イメージファイルとシートは同じ名前で並べます）

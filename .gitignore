@@ -17,3 +17,4 @@ dist/
 /pix68k
 /pix68k.exe
 /SDL2.dll
+__pycache__/
