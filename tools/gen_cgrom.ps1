@@ -22,6 +22,11 @@
 # Font source:
 #     http://openlab.ring.gr.jp/efont/dist/shinonome/shinonome-0.9.11p1.tar.bz2
 #     (Shinonome Font Family, public domain.)
+# Fallback (same BDF files, byte-identical, repacked as gzip):
+#     http://archive.ubuntu.com/ubuntu/pool/universe/x/xfonts-shinonome/xfonts-shinonome_0.9.11.orig.tar.gz
+#     Windows 10's tar.exe cannot unpack .tar.bz2 (it needs an external
+#     bzip2 program), while its gzip support is built in, so the script
+#     falls back to the gzip archive when the bzip2 one fails.
 #
 # Usage:
 #     powershell -File gen_cgrom.ps1 -Work DIR -Out FILE
@@ -31,16 +36,25 @@ $ErrorActionPreference = "Stop"
 
 $ArchiveUrl  = "http://openlab.ring.gr.jp/efont/dist/shinonome/shinonome-0.9.11p1.tar.bz2"
 $ArchiveName = "shinonome-0.9.11p1.tar.bz2"
-$ExtractDir  = "shinonome-0.9.11"
+$GzUrl       = "http://archive.ubuntu.com/ubuntu/pool/universe/x/xfonts-shinonome/xfonts-shinonome_0.9.11.orig.tar.gz"
+$GzName      = "xfonts-shinonome_0.9.11.orig.tar.gz"
 $CGROM_SIZE  = 0xC0000
 
+function Find-FontsDir {
+    $root = Join-Path $Work "fonts"
+    if (-not (Test-Path $root)) { return $null }
+    $hit = Get-ChildItem -Path $root -Recurse -Filter "shnmk16.bdf" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { return $hit.Directory.FullName }
+    return $null
+}
+
 function Ensure-Fonts {
-    $fonts = Join-Path $Work "fonts\$ExtractDir\bdf"
-    if (Test-Path (Join-Path $fonts "shnmk16.bdf")) {
-        Write-Host "have Shinonome fonts"; return $fonts
-    }
+    $found = Find-FontsDir
+    if ($found) { Write-Host "have Shinonome fonts"; return $found }
     $dl = Join-Path $Work "dl"
-    New-Item -ItemType Directory -Force $dl, (Join-Path $Work "fonts") | Out-Null
+    $fontsRoot = Join-Path $Work "fonts"
+    New-Item -ItemType Directory -Force $dl, $fontsRoot | Out-Null
+    # 1) efont .tar.bz2 (needs a tar with bzip2 support; fine on Windows 11)
     $archive = Join-Path $dl $ArchiveName
     if (-not (Test-Path $archive) -or (Get-Item $archive).Length -eq 0) {
         Write-Host "fetch $ArchiveUrl"
@@ -48,12 +62,27 @@ function Ensure-Fonts {
         if ($LASTEXITCODE -ne 0) { throw "curl failed: $ArchiveUrl" }
     }
     Write-Host "extract Shinonome fonts"
-    & tar.exe -xf $archive -C (Join-Path $Work "fonts")
-    if ($LASTEXITCODE -ne 0) { throw "tar failed: $archive" }
-    if (-not (Test-Path (Join-Path $fonts "shnmk16.bdf"))) {
-        throw "Shinonome extraction failed"
+    $eap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    & tar.exe -xf $archive -C $fontsRoot 2>$null
+    $ErrorActionPreference = $eap
+    $found = Find-FontsDir
+    if ($found) { return $found }
+    # 2) Fallback: Ubuntu source archive (.tar.gz, same BDF files).
+    #    Windows 10's tar.exe shells out to an external bzip2 program for
+    #    .tar.bz2 and fails when it is missing; gzip is built in.
+    Write-Host "tar could not unpack the bzip2 archive; trying the gzip source archive"
+    $gz = Join-Path $dl $GzName
+    if (-not (Test-Path $gz) -or (Get-Item $gz).Length -eq 0) {
+        Write-Host "fetch $GzUrl"
+        & curl.exe -fL -o $gz $GzUrl
+        if ($LASTEXITCODE -ne 0) { throw "curl failed: $GzUrl" }
     }
-    $fonts
+    Write-Host "extract Shinonome fonts (gzip archive)"
+    & tar.exe -xf $gz -C $fontsRoot
+    if ($LASTEXITCODE -ne 0) { throw "tar failed: $gz" }
+    $found = Find-FontsDir
+    if (-not $found) { throw "Shinonome extraction failed" }
+    $found
 }
 
 function Parse-Bdf([string]$Path) {

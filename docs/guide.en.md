@@ -29,6 +29,7 @@ To build it yourself or use another distribution:
 The X68000 CG ROM (font ROM) is not freely distributed, so the real `CGROM.DAT` cannot be downloaded. Instead, when `work/rom/CGROM.DAT` is missing at setup time, the script downloads the Shinonome font family (public domain, distributed by the efont project) and generates a substitute font ROM with the same layout as the real one. Nothing is bundled in this kit: both the fonts and the generated ROM are produced on your machine at setup time.
 
 - Shinonome font source: http://openlab.ring.gr.jp/efont/dist/shinonome/ (public domain)
+- On Windows 10 the bundled tar cannot unpack bzip2 archives, so the Windows generator script automatically falls back to Ubuntu's source archive (gzip format, with byte-identical font files) when extraction fails
 - The substitute's glyph shapes differ from the real hardware font. If you have a `CGROM.DAT` (768 KB) dumped from your own machine, place it in `work/rom/`; it takes priority and is never overwritten.
 
 The IPL ROM is part of Sharp's free release: the start script automatically fetches the X68030 `IPLROM30.DAT`. Source and license terms:
