@@ -67,6 +67,10 @@ cd "$rootMsys"
 mkdir -p work/bin work/src
 if [ ! -d work/src/pix68k/.git ]; then
   git clone --depth 1 --branch windows-release https://github.com/x68k-xvi/pix68k.git work/src/pix68k
+else
+  # Update an existing clone to the latest windows-release commit.
+  git -C work/src/pix68k fetch --depth 1 origin windows-release
+  git -C work/src/pix68k reset --hard FETCH_HEAD
 fi
 cmake -S work/src/pix68k -B work/src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPIX68K_REQUIRE_SDL2=ON
 cmake --build work/src/build -j
