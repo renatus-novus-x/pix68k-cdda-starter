@@ -66,3 +66,7 @@ This kit stands on the following software and materials. Many thanks to their au
 - CDC / CDCLUN (TNB Seisakusho) — the CD player
 - [Shinonome fonts](http://openlab.ring.gr.jp/efont/dist/shinonome/) (efont project, public domain) — the source for the substitute CG ROM
 - [XEiJ](http://stdkmd.net/xeij/) (Makoto Kamada) — referenced for the substitute CG ROM layout
+
+This project was developed with Muse, Meta's personal AI agent (builds, emulator verification, and documentation).
+
+If you are interested in a personal agent, you can try Muse here: https://muse.ai/join (enter the code **RARMB6** in Settings within 48 hours of joining, and both you and I receive bonus tokens)

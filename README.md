@@ -66,3 +66,7 @@ Windows / macOS / Ubuntu のすべてで、実機にてビルドから起動、C
 - CDC / CDCLUN（TNB製作所）— CD プレイヤー
 - [東雲フォント](http://openlab.ring.gr.jp/efont/dist/shinonome/)（efont プロジェクト、パブリックドメイン）— 代替 CG ROM の生成元
 - [XEiJ](http://stdkmd.net/xeij/)（Makoto Kamada 氏）— 代替 CG ROM のレイアウトの出典として参照
+
+本プロジェクトの開発（ビルド、エミュレータでの検証、ドキュメント整備）には、Meta のパーソナル AI エージェント Muse を活用しています。
+
+パーソナルエージェントに興味があれば、こちらから Muse を試せます： https://muse.ai/join （参加後48時間以内に「設定」のコード入力で **RARMB6** を使うと、あなたと私の両方にボーナストークンが付きます）
