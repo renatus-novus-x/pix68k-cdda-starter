@@ -51,7 +51,7 @@ The script does the following automatically (safe to re-run; downloads are cache
    - IPLROM30.DAT (X68000 LIBRARY)
    - CDDRV.SYS 0.09 (Vector): https://www.vector.co.jp/soft/dl/x68/hardware/se021968.html
    - CDC 1.10 / CDCLUN (TNB Seisakusho): https://tnb製作所.com/
-2. Builds the bootable HDD image `work/HD00_1024_CDDA.HDS` (40 MB): a full Human68k 3.02 installation plus the CDDRV.SYS CD-ROM driver (configured for SCSI ID 6) and the CDC CD player
+2. Builds the bootable HDD image `work/HD00_1024_CDDA.HDS` (40 MB): a full Human68k 3.02 installation plus the CDDRV.SYS CD-ROM driver (configured for SCSI ID 6), the CDC CD player, and the CDSTOP stop-check program
 3. Generates `work/pix68k.cfg` (X68030, 4 MB RAM, HDD at SCSI ID 0, CD at SCSI ID 6) and starts pix68k with `--config`. Settings saved from pix68k's menu are written back to this file
 4. Launches pix68k
 
@@ -78,6 +78,21 @@ CDC ALL
 plays all tracks. The test CD contains a 1 kHz tone, a 500 Hz tone, a left/right check, an arpeggio, and a frequency sweep (see `cdda/TRACKS.txt`). Plain `CDC` shows the current status; `CDC 3` starts playing at track 3.
 
 Audio is mixed directly into pix68k's sound output (the same idea as a real CD-ROM drive producing its own audio on real hardware).
+
+### Checking that CD-DA stop works
+
+The bundled CDSTOP program checks whether playback actually stops. It is in the root of the HDD image, so just type:
+
+```
+CDSTOP
+```
+
+The test CD plays for a few seconds, a stop request is issued automatically, and the result is shown on screen:
+
+- `RESULT: STOPPED` — stop works (the sound cuts off at the stop request)
+- `RESULT: STILL PLAYING` — stop does not work (playback continues even though the stop request reported success)
+
+CDSTOP is a small program written for this kit that plays and stops through the CD control call, the driver interface (CDDEV.SYS / CDDRV.SYS) that CD player software uses. The source is in `cdstop/cdstop.c`. If your CD drive is not D:, pass the letter, e.g. `CDSTOP E:`.
 
 ### Also verifying data reading (optional)
 
@@ -111,4 +126,5 @@ The WAV must be 44.1 kHz / 16-bit / stereo PCM. A lone ISO file cannot play audi
 - **CDDRV.SYS** (Jun Yamazaki, free software): a CDDEV.SYS-compatible CD-ROM driver with CD-DA playback support
 - **CDDEV.SYS** (Keisoku Giken): the original CD-DA-capable driver, but a commercial product, so this kit does not fetch or bundle it. If you own it, you can use it in place of CDDRV.SYS
 - **CDC / CDCLUN** (TNB Seisakusho, free software): a CD player and a helper for multi-disc changers. CDCLUN is not needed for a single drive
+- **CDSTOP** (written for this kit): a small program that checks whether CD-DA stop works. The executable and source (`cdstop/`) are included, and it is placed in the root of the HDD image
 - **Human68k 3.02**: fetched from the free release authorized by Sharp and the other rights holders. Redistribution follows the license terms (also stored as LICENSE.TXT inside the HDD image)

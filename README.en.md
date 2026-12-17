@@ -33,6 +33,7 @@ See the [setup guide](docs/guide.en.md) for details and troubleshooting.
   - `CD60_TEST_MIXED.BIN` + `CD60_TEST_MIXED.CUE`: data track (ISO 9660) plus 5 audio tracks, for also verifying CD-ROM data reading
   - See `cdda/TRACKS.txt` for the track list (test tones, a stereo check, an original arpeggio pattern, a frequency sweep). Everything is synthesized/generated; no third-party material is included.
   - File names follow a SCSI device naming scheme (device kind, SCSI ID, sector size): `HD00_1024` = hard disk, ID 0, 1024-byte sectors; `CD60` = CD, ID 6, LUN 0
+- `cdstop/` — CDSTOP, a small program written for this kit that checks whether CD-DA stop works (source included). It is placed in the root of the HDD image, so after boot you just type `CDSTOP`
 - Setup guide with links to the required software — [docs/guide.en.md](docs/guide.en.md)
 - Setup scripts (fetch the required software and Human68k, generate an HDD image, and boot)
   - Windows: `01-start.bat`; macOS / Ubuntu: `01-start.sh`
