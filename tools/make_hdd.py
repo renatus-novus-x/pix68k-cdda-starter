@@ -25,6 +25,9 @@ The staging directory must contain:
     cddrv.sys  CDDRV.SYS 0.09 (CD-ROM driver, CD-DA capable)
     cdc.x      CDC 1.10 (CD player)
     cdclun.x   CDCLUN (CDC companion tool)
+
+CDSTOP.X (the CD-DA stop check program, source in ../cdstop/) is taken
+from this repository and placed in the root of the image.
 """
 import argparse
 import hashlib
@@ -72,7 +75,11 @@ AUTOEXEC_BAT = (
     "ECHO  pix68k-cdda-starter\r\n"
     "ECHO  CD-DA test disc is on SCSI ID 6 (drive letter assigned by CDDRV).\r\n"
     "ECHO  Type  CDC  to start the CD player.\r\n"
+    "ECHO  Type  CDSTOP  to check that CD-DA stop works.\r\n"
 ).encode("ascii")
+
+CDSTOP_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "..", "cdstop", "CDSTOP.X")
 
 
 def fat16_layout(sectors):
@@ -213,6 +220,7 @@ def build_tree(staging):
     root.append(file_node("CDDRV.SYS", rd(os.path.join(staging, "cddrv.sys")), "CDDRV.SYS"))
     root.append(file_node("CDC.X", rd(os.path.join(staging, "cdc.x")), "CDC.X"))
     root.append(file_node("CDCLUN.X", rd(os.path.join(staging, "cdclun.x")), "CDCLUN.X"))
+    root.append(file_node("CDSTOP.X", rd(CDSTOP_PATH), "CDSTOP.X"))
     for bn in os.listdir(os.fsencode(human_dir)):
         if bn.endswith(b".txt") and not all(32 <= b < 127 for b in bn):
             root.append(file_node("LICENSE.TXT",
@@ -302,6 +310,8 @@ def main():
               os.path.join(human_dir, "bin", "format.x")):
         if not os.path.exists(p):
             sys.exit("missing staging input: " + p)
+    if not os.path.exists(CDSTOP_PATH):
+        sys.exit("missing CDSTOP.X: " + CDSTOP_PATH)
 
     with open(os.path.join(human_dir, "bin", "format.x"), "rb") as f:
         scsi_ipl, driver, part_ipl = extract_scsi_parts(f.read())

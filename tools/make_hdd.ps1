@@ -14,6 +14,9 @@
 # Human68k 3.02 staging tree, bin/format.x), exactly as pix68k's own
 # tests/x68k/make_scsi_hds.py does for its test images.
 #
+# CDSTOP.X (the CD-DA stop check program, source in ..\cdstop\) is taken
+# from this repository and placed in the root of the image.
+#
 # Usage:
 #     powershell -File make_hdd.ps1 -Staging DIR -Out FILE
 param([Parameter(Mandatory=$true)][string]$Staging,
@@ -45,9 +48,11 @@ $AUTOEXEC_BAT = (@(
     "ECHO OFF", "PATH A:\;A:\SYS;A:\BIN;A:\BASIC2;A:\ETC;",
     "ECHO  pix68k-cdda-starter",
     "ECHO  CD-DA test disc is on SCSI ID 6 (drive letter assigned by CDDRV).",
-    "ECHO  Type  CDC  to start the CD player."
+    "ECHO  Type  CDC  to start the CD player.",
+    "ECHO  Type  CDSTOP  to check that CD-DA stop works."
 ) -join "`r`n") + "`r`n"
 $ENC = [System.Text.Encoding]::ASCII
+$script:CdstopPath = Join-Path $PSScriptRoot "..\cdstop\CDSTOP.X"
 
 function U16BE([int]$v) { ,[byte[]]@( (($v -shr 8) -band 0xFF), ($v -band 0xFF) ) }
 function U32BE([long]$v) {
@@ -258,6 +263,7 @@ function Build-Tree {
     [void]$root.Add((File-Node "CDDRV.SYS" ([IO.File]::ReadAllBytes((Join-Path $Staging "cddrv.sys"))) "CDDRV.SYS"))
     [void]$root.Add((File-Node "CDC.X" ([IO.File]::ReadAllBytes((Join-Path $Staging "cdc.x"))) "CDC.X"))
     [void]$root.Add((File-Node "CDCLUN.X" ([IO.File]::ReadAllBytes((Join-Path $Staging "cdclun.x"))) "CDCLUN.X"))
+    [void]$root.Add((File-Node "CDSTOP.X" ([IO.File]::ReadAllBytes($script:CdstopPath)) "CDSTOP.X"))
     foreach ($f in Get-ChildItem $human -File) {
         if ($f.Name -match '\.txt$' -and $f.Name -match '[^\x20-\x7E]') {
             [void]$root.Add((File-Node "LICENSE.TXT" ([IO.File]::ReadAllBytes($f.FullName)) "LICENSE.TXT"))
@@ -344,6 +350,7 @@ function Verify-Image([byte[]]$Img) {
 foreach ($p in @("human", "cddrv.sys", "cdc.x", "cdclun.x", "human\bin\format.x")) {
     if (-not (Test-Path (Join-Path $Staging $p))) { throw "missing staging input: $p" }
 }
+if (-not (Test-Path $script:CdstopPath)) { throw "missing CDSTOP.X: $script:CdstopPath" }
 $parts = Extract-ScsiParts ([IO.File]::ReadAllBytes((Join-Path $Staging "human\bin\format.x")))
 $scsiIpl = $parts.Ipl; $driver = $parts.Driver; $partIpl = $parts.Part
 $tree = Build-Tree
