@@ -56,6 +56,12 @@ pix68k の CD-ROM エミュレーションは、CD-DA の再生コマンド（PL
 
 Windows / macOS / Ubuntu のすべてで、実機にてビルドから起動、CD-DA 再生まで動作確認済みです（2026-12-10、X68030 構成で Human68k 起動、CD の D ドライブ認識、CDC での再生まで確認）。
 
+## Pi68K について
+
+本キットで生成する起動用 HDD イメージとテストディスクは、[Pi68K](https://beta.studio-r.tokyo/products/pi68k/)（STUDIO-R）でも使えます（2026-12-29、Windows 版 0.2.17 で確認）。ただし起動スクリプトは pix68k 用なので、Pi68K では手作業で割り当ててください。SCSI ディスクには外付け SCSI ボードの ROM（`scsiexrom.dat`、本キットには含まれません）が必要です。生成済みの `work/HD00_1024_CDDA.HDS` を SCSI 0、混合版テストディスク `cdda/CD60_TEST_MIXED.CUE` を SCSI 6 に割り当て、BOOT を SCSI0 にすると Human68k が起動し、CD は D ドライブに見えます。データトラックが1トラック目になるため、音声は2〜6トラック目です（`CDC 2` で 1kHz テストトーン）。
+
+テストディスクは混合版 `CD60_TEST_MIXED.BIN` + `CD60_TEST_MIXED.CUE` を使います。全オーディオ版 `CD60_TEST.WAV` + `CD60_TEST.CUE` は pix68k 向けの既定で、Pi68K 用ではありません。なお `CDSTOP` では `RESULT: STILL PLAYING` となり、停止は効きませんでした。
+
 ## 謝辞
 
 本キットは、以下のソフトウェアと資料の上に成り立っています。開発者の皆さまに感謝いたします。
