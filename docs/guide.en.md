@@ -94,6 +94,8 @@ The test CD plays for a few seconds, a stop request is issued automatically, and
 
 CDSTOP is a small program written for this kit that plays and stops through the CD control call, the driver interface (CDDEV.SYS / CDDRV.SYS) that CD player software uses. The source is in `cdstop/cdstop.c`. If your CD drive is not D:, pass the letter, e.g. `CDSTOP E:`.
 
+This is the same path as the stop button of SXCDP, a CD player for SX-Window. The driver converts the stop request into a START STOP UNIT command, and on a real drive playback ends as a side effect. Trying SXCDP itself requires an SX-Window environment, so CDSTOP extracts just that path so it can be tried from the prompt.
+
 ### Also verifying data reading (optional)
 
 The kit also includes a mixed-mode disc, `cdda/CD60_TEST_MIXED.CUE` (a data track plus 5 audio tracks), if you want to verify CD-ROM data reading as well. Point the `cd=` line in `work/pix68k.cfg` at that CUE sheet and restart. On the drive assigned by the CDDRV.SYS driver (drive D in this kit's configuration; the driver's boot message also shows `(D:)`):
