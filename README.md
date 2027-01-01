@@ -64,9 +64,9 @@ Windows / macOS / Ubuntu のすべてで、実機にてビルドから起動、C
 
 ## TwinX68 について
 
-本キットで生成する起動用 HDD イメージとテストディスクは、[TwinX68](https://github.com/I-love-rings/TwinX68)（I-love-rings 氏、Windows 用）でも使えます（2027-01-01、v1.0.4 で確認）。ただし起動スクリプトは pix68k 用なので、TwinX68 では手作業で割り当ててください。機種を X68030 にし、生成済みの `work/HD00_1024_CDDA.HDS` をハードディスク、テストディスクを CD-ROM ドライブ（SCSI ID 6）に割り当てると Human68k が起動し、CD は D ドライブに見えます。ROM は TwinX68 の `BIOS` フォルダに別途必要です（本キットには含まれません）。
+本キットで生成する起動用 HDD イメージとテストディスクは、[TwinX68](https://github.com/I-love-rings/TwinX68)（I-love-rings 氏、Windows 用）でも使えます（2027-01-01、v1.1.0 で確認）。ただし起動スクリプトは pix68k 用なので、TwinX68 では手作業で割り当ててください。機種を X68030 にし、生成済みの `work/HD00_1024_CDDA.HDS` をハードディスク、テストディスクを CD-ROM ドライブ（SCSI ID 6）に割り当てると Human68k が起動し、CD は D ドライブに見えます。ROM は TwinX68 の `BIOS` フォルダに別途必要です（本キットには含まれません）。
 
-テストディスクは混合版 `CD60_TEST_MIXED.BIN` + `CD60_TEST_MIXED.CUE` と全オーディオ版 `CD60_TEST.WAV` + `CD60_TEST.CUE` のどちらも認識され、再生できました。ただし `CDSTOP` では `RESULT: STILL PLAYING` となり、停止は効きませんでした（v1.0.4 時点）。
+テストディスクは混合版 `CD60_TEST_MIXED.BIN` + `CD60_TEST_MIXED.CUE` と全オーディオ版 `CD60_TEST.WAV` + `CD60_TEST.CUE` のどちらも認識され、再生できました。なお `CDSTOP` による停止は v1.0.4 では効きませんでしたが、v1.1.0 で直り、`RESULT: STOPPED` になることを確認しました（2027-01-01）。
 
 ## 謝辞
 
